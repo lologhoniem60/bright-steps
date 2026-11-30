@@ -37,4 +37,11 @@ class PrefsManager {
   static String? getFullName() => _sharedPreferences.getString(_fullNameKey);
   static String? getEmail() => _sharedPreferences.getString(_emailKey);
   static String? getPhone() => _sharedPreferences.getString(_phoneKey);
+
+  static Future<void> clearUserData() async {
+    await _sharedPreferences.remove(_parentIdKey);
+    await _sharedPreferences.remove(_fullNameKey);
+    await _sharedPreferences.remove(_emailKey);
+    await _sharedPreferences.remove(_phoneKey);
+  }
 }

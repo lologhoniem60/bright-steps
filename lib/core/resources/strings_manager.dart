@@ -85,4 +85,5 @@ abstract final class StringsManager {
   static const String passwordResetSuccessTitle = 'Password Reset\nSuccessful';
   static const String passwordResetSuccessSubtitle = 'Your Password has been successfully\nchanged.';
   static const String continueToSignIn = 'Continue to Sign In';
+  static const String signOut = 'Sign Out';
 }
