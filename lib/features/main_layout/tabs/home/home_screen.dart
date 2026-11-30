@@ -1,15 +1,82 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/prefs_manager/prefs_manager.dart';
 import '../../../../core/resources/assets_manager.dart';
 import '../../../../core/resources/colors_manager.dart';
 import '../../../../core/resources/routes_manager.dart';
 import '../../../../core/resources/strings_manager.dart';
+import '../../../../models/child_model.dart';
+import '../../../kids_profile/kids_profile_service.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  ChildModel? _child;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCachedChild();
+    _fetchChild();
+  }
+
+  void _loadCachedChild() {
+    final childId = PrefsManager.getChildId();
+    final parentId = PrefsManager.getParentId();
+    if (childId != null && parentId != null) {
+      _child = ChildModel(
+        childId: childId,
+        name: PrefsManager.getChildName(),
+        gender: PrefsManager.getChildGender(),
+        birthDate: PrefsManager.getChildBirthDate(),
+        avatarId: PrefsManager.getChildAvatarId(),
+        parentId: parentId,
+      );
+    }
+  }
+
+  Future<void> _fetchChild() async {
+    final parentId = PrefsManager.getParentId();
+    if (parentId == null) return;
+    final children = await KidsProfileService.getChildrenByParent(parentId);
+    if (!mounted) return;
+    final selected = KidsProfileService.resolveSelectedChild(children);
+    if (selected != null) {
+      setState(() {
+        _child = selected;
+      });
+    }
+  }
+
+  Future<void> _openChildProfile() async {
+    final updated = await Navigator.pushNamed(
+      context,
+      Routes.kidsProfileRoute,
+      arguments: _child,
+    );
+    if (!mounted) return;
+    if (updated is ChildModel) {
+      setState(() {
+        _child = updated;
+      });
+    } else {
+      await _fetchChild();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final avatarAsset = AssetsManager.assetFromAvatarId(_child?.avatarId);
+    final childName = _child?.name?.trim();
+    final welcomeTitle = (childName != null && childName.isNotEmpty)
+        ? '${StringsManager.welcome}, $childName'
+        : StringsManager.welcome;
+
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(
@@ -55,23 +122,25 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Image.asset(AssetsManager.avatar3, height: 78),
+                      Image.asset(avatarAsset, height: 78),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              StringsManager.welcome,
-                              style: TextStyle(
+                              welcomeTitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
                                 color: ColorsManager.navy,
-                                fontSize: 32,
+                                fontSize: 28,
                                 fontWeight: FontWeight.w900,
                                 height: 1.1,
                               ),
                             ),
-                            SizedBox(height: 6),
-                            Text(
+                            const SizedBox(height: 6),
+                            const Text(
                               StringsManager.welcomeQuote,
                               style: TextStyle(
                                 color: ColorsManager.sky,
@@ -127,11 +196,11 @@ class HomeScreen extends StatelessWidget {
                       _buildCategoryCard(
                         title: StringsManager.childProfile,
                         subtitle: StringsManager.trackCondition,
-                        image: AssetsManager.avatar3,
+                        image: avatarAsset,
                         bgColor: const Color(0xFFE5F3FC),
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
-                        onTap: () => Navigator.pushNamed(context, Routes.kidsProfileRoute),
+                        onTap: _openChildProfile,
                       ),
                       _buildCategoryCard(
                         title: StringsManager.doctors,

@@ -38,6 +38,26 @@ class MoreScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
           children: [
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: FilledButton.icon(
+                onPressed: () =>
+                    Navigator.pushNamed(context, Routes.childrenListRoute),
+                icon: const Icon(Icons.switch_account_rounded),
+                label: const Text(
+                  StringsManager.switchChildProfile,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: ColorsManager.blue,
+                  shape: const StadiumBorder(),
+                ),
+              ),
+            ),
             const Spacer(),
             SizedBox(
               width: double.infinity,

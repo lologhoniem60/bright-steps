@@ -7,6 +7,7 @@ import '../../../core/validations/validations.dart';
 import '../../../core/widgets/auth_or_divider.dart';
 import '../../../core/widgets/custom_primary_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+import '../../kids_profile/kids_profile_service.dart';
 import '../widgets/auth_header_widget.dart';
 import 'login_service.dart';
 
@@ -56,13 +57,26 @@ class _LoginScreenState extends State<LoginScreen> {
       });
 
       if (result.statusCode == 200) {
+        final parentId = result.parentId;
+        final children = parentId != null
+            ? await KidsProfileService.getChildrenByParent(parentId)
+            : const [];
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result.message ?? 'تم تسجيل الدخول بنجاح'),
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.pushReplacementNamed(context, Routes.kidsProfileRoute);
+        if (children.isEmpty) {
+          Navigator.pushReplacementNamed(context, Routes.kidsProfileRoute);
+        } else {
+          Navigator.pushReplacementNamed(
+            context,
+            Routes.selectChildRoute,
+            arguments: children,
+          );
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

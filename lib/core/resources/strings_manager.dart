@@ -86,4 +86,11 @@ abstract final class StringsManager {
   static const String passwordResetSuccessSubtitle = 'Your Password has been successfully\nchanged.';
   static const String continueToSignIn = 'Continue to Sign In';
   static const String signOut = 'Sign Out';
+  static const String myChildren = 'My Children';
+  static const String addChild = 'Add Child';
+  static const String noChildrenYet = 'No child profiles yet';
+  static const String selectChild = 'Select Child';
+  static const String selectChildSubtitle = 'Choose which child you want to continue for';
+  static const String switchProfile = 'Switch';
+  static const String switchChildProfile = 'Switch Child Profile';
 }

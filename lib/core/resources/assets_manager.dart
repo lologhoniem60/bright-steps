@@ -15,6 +15,35 @@ abstract final class AssetsManager {
   static const String avatar5 = '$basePath/avatar_5.png';
   static const String avatar6 = '$basePath/avatar_6.png';
 
+  static const Map<String, String> avatarIdToAsset = {
+    'avatar_1': avatar1,
+    'avatar_2': avatar2,
+    'avatar_3': avatar3,
+    'avatar_4': avatar4,
+    'avatar_5': avatar5,
+    'avatar_6': avatar6,
+  };
+
+  static String avatarIdFromAsset(String assetPath) {
+    for (final entry in avatarIdToAsset.entries) {
+      if (entry.value == assetPath || entry.key == assetPath) {
+        return entry.key;
+      }
+    }
+    return 'avatar_3';
+  }
+
+  static String assetFromAvatarId(String? avatarId) {
+    if (avatarId == null || avatarId.isEmpty) return avatar3;
+    if (avatarIdToAsset.containsKey(avatarId)) {
+      return avatarIdToAsset[avatarId]!;
+    }
+    if (avatarIdToAsset.containsValue(avatarId)) {
+      return avatarId;
+    }
+    return avatar3;
+  }
+
   // Home & Auth Illustrations
   static const String childAssessment = '$basePath/child_assessment.png';
   static const String createNewPassword = '$basePath/create_new_password.png';

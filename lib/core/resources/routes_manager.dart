@@ -6,13 +6,16 @@ import '../../features/auth/forget_password/password_reset_success_screen.dart';
 import '../../features/auth/forget_password/reset_password_screen.dart';
 import '../../features/auth/login_screen/login_screen.dart';
 import '../../features/auth/register_screen/register_screen.dart';
+import '../../features/kids_profile/children_list_screen/children_list_screen.dart';
 import '../../features/kids_profile/kids_profile_screen/kids_profile_screen.dart';
+import '../../features/kids_profile/select_child_screen/select_child_screen.dart';
 import '../../features/main_layout/main_layout_screen.dart';
 import '../../features/main_layout/tabs/faq/faq_screen.dart';
 import '../../features/main_layout/tabs/more/more_screen.dart';
 import '../../features/main_layout/tabs/tips/tips_screen.dart';
 import '../../features/onboarding/onboarding_screen/onboarding_screen.dart';
 import '../../features/splash/splash_screen/splash_screen.dart';
+import '../../models/child_model.dart';
 import 'strings_manager.dart';
 
 class Routes {
@@ -21,6 +24,8 @@ class Routes {
   static const String loginRoute = "/login";
   static const String registerRoute = "/register";
   static const String kidsProfileRoute = "/kids-profile";
+  static const String childrenListRoute = "/children-list";
+  static const String selectChildRoute = "/select-child";
   static const String homeRoute = "/home";
   static const String forgotPasswordRoute = "/forgot-password";
   static const String otpRoute = "/otp";
@@ -43,7 +48,17 @@ class RouteGenerator {
       case Routes.registerRoute:
         return MaterialPageRoute(builder: (_) => const RegisterScreen());
       case Routes.kidsProfileRoute:
-        return MaterialPageRoute(builder: (_) => const KidsProfileScreen());
+        final child = settings.arguments as ChildModel?;
+        return MaterialPageRoute(
+          builder: (_) => KidsProfileScreen(existingChild: child),
+        );
+      case Routes.childrenListRoute:
+        return MaterialPageRoute(builder: (_) => const ChildrenListScreen());
+      case Routes.selectChildRoute:
+        final children = settings.arguments as List<ChildModel>?;
+        return MaterialPageRoute(
+          builder: (_) => SelectChildScreen(initialChildren: children),
+        );
       case Routes.homeRoute:
         return MaterialPageRoute(builder: (_) => const MainLayoutScreen());
       case Routes.forgotPasswordRoute:
