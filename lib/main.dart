@@ -23,7 +23,7 @@ class BrightStepsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeManager.light,
       onGenerateRoute: RouteGenerator.getRoute,
-      initialRoute: Routes.doctorsRoute,
+      initialRoute: Routes.splashRoute,
     );
   }
 }
