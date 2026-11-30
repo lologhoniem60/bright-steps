@@ -209,7 +209,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         bgColor: const Color(0xFFFDE8EC),
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
-                        onTap: () {},
+                        onTap: () =>
+                            Navigator.pushNamed(context, Routes.doctorsRoute),
                       ),
                       _buildCategoryCard(
                         title: StringsManager.games,

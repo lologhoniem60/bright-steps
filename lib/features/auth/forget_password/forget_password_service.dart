@@ -1,7 +1,6 @@
-import 'package:dio/dio.dart';
-
 import '../../../core/api/api_manager.dart';
 import '../../../core/api/end_points.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../models/auth_message_response_model.dart';
 
 abstract final class ForgetPasswordService {
@@ -55,21 +54,11 @@ abstract final class ForgetPasswordService {
         response.data,
         httpStatusCode: response.statusCode,
       );
-    } on DioException catch (e) {
-      if (e.response != null) {
-        return AuthMessageResponseModel.fromResponse(
-          e.response?.data,
-          httpStatusCode: e.response?.statusCode ?? 500,
-        );
-      }
-      return AuthMessageResponseModel(
-        statusCode: 500,
-        message: e.message ?? 'Network error, please try again.',
-      );
     } catch (e) {
+      final exception = AppException.fromError(e);
       return AuthMessageResponseModel(
-        statusCode: 500,
-        message: e.toString(),
+        statusCode: exception.statusCode ?? 500,
+        message: exception.message,
       );
     }
   }

@@ -53,4 +53,16 @@ abstract final class AssetsManager {
   static const String games = '$basePath/games.png';
   static const String passwordResetSuccessfully = '$basePath/password_reset_successfully.png';
   static const String verifyCode = '$basePath/verify_code.png';
+
+  // Doctors & Appointments
+  static const String doctorHeaderBanner = '$basePath/doctor_header_banner.png';
+  static const String doctorMaryam = '$basePath/doctor_maryam.png';
+  static const String doctorKarim = '$basePath/doctor_karim.png';
+  static const String doctorSarah = '$basePath/doctor_sarah.png';
+  static const String clinicMapPreview = '$basePath/clinic_map_preview.png';
+  static const String reviewerAmira = '$basePath/reviewer_amira.png';
+  static const String reviewerDuaa = '$basePath/reviewer_duaa.png';
+  static const String reviewerHeba = '$basePath/reviewer_heba.png';
+  static const String appointmentBookedCalendar = '$basePath/appointment_booked_calendar.png';
+  static const String appointmentBookedCheck = '$basePath/appointment_booked_check.png';
 }

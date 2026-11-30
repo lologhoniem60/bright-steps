@@ -1,7 +1,6 @@
-import 'package:dio/dio.dart';
-
 import '../../core/api/api_manager.dart';
 import '../../core/api/end_points.dart';
+import '../../core/errors/app_exceptions.dart';
 import '../../core/prefs_manager/prefs_manager.dart';
 import '../../models/child_model.dart';
 
@@ -105,10 +104,8 @@ abstract final class KidsProfileService {
       return const ChildActionResult(
         errorMessage: 'Unexpected response from server.',
       );
-    } on DioException catch (e) {
-      return ChildActionResult(errorMessage: _extractError(e));
     } catch (e) {
-      return ChildActionResult(errorMessage: e.toString());
+      return ChildActionResult(errorMessage: AppException.fromError(e).message);
     }
   }
 
@@ -151,10 +148,8 @@ abstract final class KidsProfileService {
       );
       await _cacheChild(fallback);
       return ChildActionResult(child: fallback);
-    } on DioException catch (e) {
-      return ChildActionResult(errorMessage: _extractError(e));
     } catch (e) {
-      return ChildActionResult(errorMessage: e.toString());
+      return ChildActionResult(errorMessage: AppException.fromError(e).message);
     }
   }
 
@@ -165,10 +160,8 @@ abstract final class KidsProfileService {
         await PrefsManager.clearChildData();
       }
       return null;
-    } on DioException catch (e) {
-      return _extractError(e);
     } catch (e) {
-      return e.toString();
+      return AppException.fromError(e).message;
     }
   }
 
@@ -180,21 +173,5 @@ abstract final class KidsProfileService {
       birthDate: child.birthDate,
       avatarId: child.avatarId,
     );
-  }
-
-  static String _extractError(DioException e) {
-    final data = e.response?.data;
-    if (data is Map<String, dynamic>) {
-      if (data['message'] is String) return data['message'] as String;
-      if (data['title'] is String) return data['title'] as String;
-      final errors = data['errors'];
-      if (errors is Map && errors.isNotEmpty) {
-        final first = errors.values.first;
-        if (first is List && first.isNotEmpty) return first.first.toString();
-        return first.toString();
-      }
-    }
-    if (data is String && data.trim().isNotEmpty) return data.trim();
-    return e.message ?? 'Something went wrong. Please try again.';
   }
 }

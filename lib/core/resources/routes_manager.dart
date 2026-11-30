@@ -6,6 +6,11 @@ import '../../features/auth/forget_password/password_reset_success_screen.dart';
 import '../../features/auth/forget_password/reset_password_screen.dart';
 import '../../features/auth/login_screen/login_screen.dart';
 import '../../features/auth/register_screen/register_screen.dart';
+import '../../features/doctors/appointment_booked_screen/appointment_booked_screen.dart';
+import '../../features/doctors/available_appointments_screen/available_appointments_screen.dart';
+import '../../features/doctors/doctor_details_screen/doctor_details_screen.dart';
+import '../../features/doctors/doctor_reviews_screen/doctor_reviews_screen.dart';
+import '../../features/doctors/doctors_screen/doctors_screen.dart';
 import '../../features/kids_profile/children_list_screen/children_list_screen.dart';
 import '../../features/kids_profile/kids_profile_screen/kids_profile_screen.dart';
 import '../../features/kids_profile/select_child_screen/select_child_screen.dart';
@@ -16,6 +21,7 @@ import '../../features/main_layout/tabs/tips/tips_screen.dart';
 import '../../features/onboarding/onboarding_screen/onboarding_screen.dart';
 import '../../features/splash/splash_screen/splash_screen.dart';
 import '../../models/child_model.dart';
+import '../../models/doctor_model.dart';
 import 'strings_manager.dart';
 
 class Routes {
@@ -34,6 +40,11 @@ class Routes {
   static const String tipsRoute = "/tips";
   static const String faqRoute = "/faq";
   static const String moreRoute = "/more";
+  static const String doctorsRoute = "/doctors";
+  static const String doctorDetailsRoute = "/doctor-details";
+  static const String doctorReviewsRoute = "/doctor-reviews";
+  static const String availableAppointmentsRoute = "/available-appointments";
+  static const String appointmentBookedRoute = "/appointment-booked";
 }
 
 class RouteGenerator {
@@ -84,6 +95,36 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => const FaqScreen());
       case Routes.moreRoute:
         return MaterialPageRoute(builder: (_) => const MoreScreen());
+      case Routes.doctorsRoute:
+        return MaterialPageRoute(builder: (_) => const DoctorsScreen());
+      case Routes.doctorDetailsRoute:
+        final doctor = settings.arguments as DoctorModel? ??
+            DoctorModel.mockDoctors.first;
+        return MaterialPageRoute(
+          builder: (_) => DoctorDetailsScreen(doctor: doctor),
+        );
+      case Routes.doctorReviewsRoute:
+        final doctor = settings.arguments as DoctorModel? ??
+            DoctorModel.mockDoctors.first;
+        return MaterialPageRoute(
+          builder: (_) => DoctorReviewsScreen(doctor: doctor),
+        );
+      case Routes.availableAppointmentsRoute:
+        final doctor = settings.arguments as DoctorModel? ??
+            DoctorModel.mockDoctors.first;
+        return MaterialPageRoute(
+          builder: (_) => AvailableAppointmentsScreen(doctor: doctor),
+        );
+      case Routes.appointmentBookedRoute:
+        final booking = settings.arguments as AppointmentBookingModel? ??
+            AppointmentBookingModel(
+              doctor: DoctorModel.mockDoctors.first,
+              dateLabel: DoctorModel.mockDoctors.first.availableDays.first.fullDateLabel,
+              timeSlot: DoctorModel.mockDoctors.first.availableDays.first.slots.first,
+            );
+        return MaterialPageRoute(
+          builder: (_) => AppointmentBookedScreen(booking: booking),
+        );
       default:
         return unDefinedRoute();
     }
