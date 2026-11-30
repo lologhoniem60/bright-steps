@@ -71,7 +71,7 @@ abstract final class StringsManager {
 
   // OTP
   static const String back = 'Back';
-  static const String otpSubtitle = 'Please enter the 4-digit code\nsent to your email address.';
+  static const String otpSubtitle = 'Please enter the 6-digit code\nsent to your email address.';
   static const String verifyCode = 'Verify Code';
   static const String resendCode = 'Resend Code';
 

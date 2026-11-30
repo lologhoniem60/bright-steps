@@ -6,9 +6,12 @@ import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../core/widgets/custom_primary_button.dart';
+import 'forget_password_service.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
-  const OtpVerificationScreen({super.key});
+  const OtpVerificationScreen({super.key, this.email = ''});
+
+  final String email;
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -17,6 +20,7 @@ class OtpVerificationScreen extends StatefulWidget {
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   final _pinController = TextEditingController();
   final _focusNode = FocusNode();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -25,17 +29,76 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     super.dispose();
   }
 
-  void _verify() {
-    Navigator.pushNamed(context, Routes.resetPasswordRoute);
+  Future<void> _verify() async {
+    final code = _pinController.text.trim();
+    if (code.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter the 6-digit code'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    if (_isLoading) return;
+
+    setState(() => _isLoading = true);
+    final result = await ForgetPasswordService.verifyCode(
+      email: widget.email,
+      code: code,
+    );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      Navigator.pushNamed(
+        context,
+        Routes.resetPasswordRoute,
+        arguments: {
+          'email': widget.email,
+          'code': code,
+        },
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Invalid verification code'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _resendCode() async {
+    if (_isLoading || widget.email.isEmpty) return;
+
+    setState(() => _isLoading = true);
+    final result = await ForgetPasswordService.forgotPassword(
+      emailOrPhone: widget.email,
+    );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.message ??
+              (result.isSuccess
+                  ? 'Verification code resent'
+                  : 'Failed to resend code'),
+        ),
+        backgroundColor: result.isSuccess ? Colors.green : Colors.red,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 56,
-      height: 56,
+      width: 46,
+      height: 52,
       textStyle: const TextStyle(
-        fontSize: 22,
+        fontSize: 20,
         fontWeight: FontWeight.w700,
         color: ColorsManager.navy,
       ),
@@ -113,7 +176,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
                     const SizedBox(height: 28),
                     Pinput(
-                      length: 4,
+                      length: 6,
                       controller: _pinController,
                       focusNode: _focusNode,
                       defaultPinTheme: defaultPinTheme,
@@ -136,14 +199,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CustomPrimaryButton(
-                    label: StringsManager.verifyCode,
-                    onPressed: _verify,
-                    arrow: true,
-                  ),
+                  _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : CustomPrimaryButton(
+                          label: StringsManager.verifyCode,
+                          onPressed: _verify,
+                          arrow: true,
+                        ),
                   const SizedBox(height: 12),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: _isLoading ? null : _resendCode,
                     child: const Text(
                       StringsManager.resendCode,
                       style: TextStyle(

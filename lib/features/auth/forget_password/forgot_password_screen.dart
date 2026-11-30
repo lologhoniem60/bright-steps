@@ -7,6 +7,7 @@ import '../../../core/resources/strings_manager.dart';
 import '../../../core/validations/validations.dart';
 import '../../../core/widgets/custom_primary_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+import 'forget_password_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -18,6 +19,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _emailController;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -31,9 +33,35 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _sendCode() {
-    if (_formKey.currentState?.validate() == true) {
-      Navigator.pushNamed(context, Routes.otpRoute);
+  Future<void> _sendCode() async {
+    if (_formKey.currentState?.validate() != true || _isLoading) return;
+
+    setState(() => _isLoading = true);
+    final result = await ForgetPasswordService.forgotPassword(
+      emailOrPhone: _emailController.text,
+    );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Verification code sent'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pushNamed(
+        context,
+        Routes.otpRoute,
+        arguments: _emailController.text.trim(),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Failed to send verification code'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -96,11 +124,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 28),
-                CustomPrimaryButton(
-                  label: StringsManager.sendCode,
-                  onPressed: _sendCode,
-                  arrow: true,
-                ),
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : CustomPrimaryButton(
+                        label: StringsManager.sendCode,
+                        onPressed: _sendCode,
+                        arrow: true,
+                      ),
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => Navigator.pushReplacementNamed(context, Routes.loginRoute),

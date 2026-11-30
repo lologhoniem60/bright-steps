@@ -49,9 +49,18 @@ class RouteGenerator {
       case Routes.forgotPasswordRoute:
         return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
       case Routes.otpRoute:
-        return MaterialPageRoute(builder: (_) => const OtpVerificationScreen());
+        final email = settings.arguments as String? ?? '';
+        return MaterialPageRoute(
+          builder: (_) => OtpVerificationScreen(email: email),
+        );
       case Routes.resetPasswordRoute:
-        return MaterialPageRoute(builder: (_) => const ResetPasswordScreen());
+        final args = settings.arguments as Map<String, String>?;
+        return MaterialPageRoute(
+          builder: (_) => ResetPasswordScreen(
+            email: args?['email'] ?? '',
+            code: args?['code'] ?? '',
+          ),
+        );
       case Routes.passwordSuccessRoute:
         return MaterialPageRoute(builder: (_) => const PasswordResetSuccessScreen());
       case Routes.tipsRoute:
