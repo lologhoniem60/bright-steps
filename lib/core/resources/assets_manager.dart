@@ -15,6 +15,35 @@ abstract final class AssetsManager {
   static const String avatar5 = '$basePath/avatar_5.png';
   static const String avatar6 = '$basePath/avatar_6.png';
 
+  static const Map<String, String> avatarIdToAsset = {
+    'avatar_1': avatar1,
+    'avatar_2': avatar2,
+    'avatar_3': avatar3,
+    'avatar_4': avatar4,
+    'avatar_5': avatar5,
+    'avatar_6': avatar6,
+  };
+
+  static String avatarIdFromAsset(String assetPath) {
+    for (final entry in avatarIdToAsset.entries) {
+      if (entry.value == assetPath || entry.key == assetPath) {
+        return entry.key;
+      }
+    }
+    return 'avatar_3';
+  }
+
+  static String assetFromAvatarId(String? avatarId) {
+    if (avatarId == null || avatarId.isEmpty) return avatar3;
+    if (avatarIdToAsset.containsKey(avatarId)) {
+      return avatarIdToAsset[avatarId]!;
+    }
+    if (avatarIdToAsset.containsValue(avatarId)) {
+      return avatarId;
+    }
+    return avatar3;
+  }
+
   // Home & Auth Illustrations
   static const String childAssessment = '$basePath/child_assessment.png';
   static const String createNewPassword = '$basePath/create_new_password.png';
@@ -24,4 +53,16 @@ abstract final class AssetsManager {
   static const String games = '$basePath/games.png';
   static const String passwordResetSuccessfully = '$basePath/password_reset_successfully.png';
   static const String verifyCode = '$basePath/verify_code.png';
+
+  // Doctors & Appointments
+  static const String doctorHeaderBanner = '$basePath/doctor_header_banner.png';
+  static const String doctorMaryam = '$basePath/doctor_maryam.png';
+  static const String doctorKarim = '$basePath/doctor_karim.png';
+  static const String doctorSarah = '$basePath/doctor_sarah.png';
+  static const String clinicMapPreview = '$basePath/clinic_map_preview.png';
+  static const String reviewerAmira = '$basePath/reviewer_amira.png';
+  static const String reviewerDuaa = '$basePath/reviewer_duaa.png';
+  static const String reviewerHeba = '$basePath/reviewer_heba.png';
+  static const String appointmentBookedCalendar = '$basePath/appointment_booked_calendar.png';
+  static const String appointmentBookedCheck = '$basePath/appointment_booked_check.png';
 }

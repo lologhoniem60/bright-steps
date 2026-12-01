@@ -7,9 +7,17 @@ import '../../../core/resources/strings_manager.dart';
 import '../../../core/validations/validations.dart';
 import '../../../core/widgets/custom_primary_button.dart';
 import '../../../core/widgets/custom_text_field.dart';
+import 'forget_password_service.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key});
+  const ResetPasswordScreen({
+    super.key,
+    this.email = '',
+    this.code = '',
+  });
+
+  final String email;
+  final String code;
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
@@ -22,6 +30,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   bool _obscureNew = true;
   bool _obscureConfirm = true;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -37,9 +46,33 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  void _savePassword() {
-    if (_formKey.currentState?.validate() == true) {
-      Navigator.pushNamed(context, Routes.passwordSuccessRoute);
+  Future<void> _savePassword() async {
+    if (_formKey.currentState?.validate() != true || _isLoading) return;
+
+    setState(() => _isLoading = true);
+    final result = await ForgetPasswordService.resetPassword(
+      email: widget.email,
+      code: widget.code,
+      newPassword: _passwordController.text,
+    );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Password reset successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pushReplacementNamed(context, Routes.passwordSuccessRoute);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message ?? 'Failed to reset password'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -119,10 +152,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                CustomPrimaryButton(
-                  label: StringsManager.savePassword,
-                  onPressed: _savePassword,
-                ),
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : CustomPrimaryButton(
+                        label: StringsManager.savePassword,
+                        onPressed: _savePassword,
+                      ),
               ],
             ),
           ),

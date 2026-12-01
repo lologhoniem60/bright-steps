@@ -71,7 +71,7 @@ abstract final class StringsManager {
 
   // OTP
   static const String back = 'Back';
-  static const String otpSubtitle = 'Please enter the 4-digit code\nsent to your email address.';
+  static const String otpSubtitle = 'Please enter the 6-digit code\nsent to your email address.';
   static const String verifyCode = 'Verify Code';
   static const String resendCode = 'Resend Code';
 
@@ -85,4 +85,42 @@ abstract final class StringsManager {
   static const String passwordResetSuccessTitle = 'Password Reset\nSuccessful';
   static const String passwordResetSuccessSubtitle = 'Your Password has been successfully\nchanged.';
   static const String continueToSignIn = 'Continue to Sign In';
+  static const String signOut = 'Sign Out';
+  static const String myChildren = 'My Children';
+  static const String addChild = 'Add Child';
+  static const String noChildrenYet = 'No child profiles yet';
+  static const String selectChild = 'Select Child';
+  static const String selectChildSubtitle = 'Choose which child you want to continue for';
+  static const String switchProfile = 'Switch';
+  static const String switchChildProfile = 'Switch Child Profile';
+
+  // Doctors & Appointments
+  static const String doctorsSubtitle = 'Choose the right doctor for you';
+  static const String searchForDoctor = 'Search for a doctor...';
+  static const String doctorType = 'Doctor Type';
+  static const String location = 'Location';
+  static const String selectGovernorate = 'Select your Governorate';
+  static const String allGovernorates = 'All Governorates';
+  static const String bookAppointment = 'Book Appointment';
+  static const String specialties = 'Specialties';
+  static const String aboutTheDoctor = 'About the Doctor';
+  static const String locationAndAddress = 'Location & Address';
+  static const String seeOnMap = 'See on Map';
+  static const String contact = 'Contact';
+  static const String directCall = 'Direct Call';
+  static const String availableAppointments = 'Available Appointments';
+  static const String availableAppointmentsSubtitle = 'Book your suitable\nappointment with the doctor';
+  static const String book = 'Book';
+  static const String doctorRatingsTitle = 'Doctor Ratings & Reviews';
+  static const String writeReview = 'Write a review';
+  static const String sendMessage = 'Send a Message';
+  static const String returnToDoctorProfile = 'Return to doctor profile';
+  static const String appointmentBookedTitle = 'Appointment Booked!';
+  static const String appointmentBookedSubtitle = 'Your appointment has been\nsuccessfully registered.';
+  static const String childLabel = 'Child';
+  static const String doctorLabel = 'Doctor';
+  static const String dateLabel = 'Date';
+  static const String timeLabel = 'Time';
+  static const String done = 'Done';
+  static const String noDoctorsFound = 'No doctors match your search';
 }

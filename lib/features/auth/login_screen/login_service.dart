@@ -1,7 +1,6 @@
-import 'package:dio/dio.dart';
-
 import '../../../core/api/api_manager.dart';
 import '../../../core/api/end_points.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../models/login_response_model.dart';
 
@@ -31,18 +30,11 @@ abstract final class LoginService {
       }
 
       return model;
-    } on DioException catch (e) {
-      if (e.response?.data is Map<String, dynamic>) {
-        return LoginResponseModel.fromJson(e.response!.data as Map<String, dynamic>);
-      }
-      return LoginResponseModel(
-        statusCode: e.response?.statusCode ?? 500,
-        message: e.message ?? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      );
     } catch (e) {
+      final exception = AppException.fromError(e);
       return LoginResponseModel(
-        statusCode: 500,
-        message: e.toString(),
+        statusCode: exception.statusCode ?? 500,
+        message: exception.message,
       );
     }
   }

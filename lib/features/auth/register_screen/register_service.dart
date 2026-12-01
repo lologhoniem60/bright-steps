@@ -1,7 +1,6 @@
-import 'package:dio/dio.dart';
-
 import '../../../core/api/api_manager.dart';
 import '../../../core/api/end_points.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../models/register_response_model.dart';
 
@@ -36,18 +35,11 @@ abstract final class RegisterService {
       }
 
       return model;
-    } on DioException catch (e) {
-      if (e.response?.data is Map<String, dynamic>) {
-        return RegisterResponseModel.fromJson(e.response!.data as Map<String, dynamic>);
-      }
-      return RegisterResponseModel(
-        statusCode: e.response?.statusCode ?? 500,
-        message: e.message ?? 'Registration failed',
-      );
     } catch (e) {
+      final exception = AppException.fromError(e);
       return RegisterResponseModel(
-        statusCode: 500,
-        message: e.toString(),
+        statusCode: exception.statusCode ?? 500,
+        message: exception.message,
       );
     }
   }

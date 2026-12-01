@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
+import '../../../models/child_model.dart';
+import '../kids_profile_service.dart';
 import '../widgets/choose_avatar_bottom_sheet.dart';
 
 class KidsProfileScreen extends StatefulWidget {
-  const KidsProfileScreen({super.key});
+  const KidsProfileScreen({super.key, this.existingChild});
+
+  final ChildModel? existingChild;
 
   @override
   State<KidsProfileScreen> createState() => _KidsProfileScreenState();
@@ -18,11 +23,23 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   DateTime? _selectedDateOfBirth;
   String _selectedGender = StringsManager.male;
   String _selectedAvatar = AssetsManager.avatar3;
+  bool _isLoading = false;
+
+  bool get _isEditMode => widget.existingChild != null;
 
   @override
   void initState() {
     super.initState();
-    _fullNameController = TextEditingController();
+    final existing = widget.existingChild;
+    _fullNameController = TextEditingController(text: existing?.name ?? '');
+    if (existing != null) {
+      _selectedDateOfBirth = existing.parsedBirthDate;
+      if (existing.gender == StringsManager.male ||
+          existing.gender == StringsManager.female) {
+        _selectedGender = existing.gender!;
+      }
+      _selectedAvatar = AssetsManager.assetFromAvatarId(existing.avatarId);
+    }
   }
 
   @override
@@ -65,8 +82,88 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     }
   }
 
-  void _continue() {
-    Navigator.pushReplacementNamed(context, Routes.homeRoute);
+  Future<void> _continue() async {
+    if (_isLoading) return;
+
+    final name = _fullNameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter child full name'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (_selectedDateOfBirth == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select date of birth'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final parentId = widget.existingChild?.parentId ?? PrefsManager.getParentId();
+    if (parentId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Parent session not found. Please sign in again.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final avatarId = AssetsManager.avatarIdFromAsset(_selectedAvatar);
+    final result = _isEditMode
+        ? await KidsProfileService.updateChild(
+            childId: widget.existingChild!.childId,
+            name: name,
+            gender: _selectedGender,
+            birthDate: _selectedDateOfBirth!,
+            avatarId: avatarId,
+            parentId: parentId,
+            conditionType: widget.existingChild!.conditionType,
+          )
+        : await KidsProfileService.createChild(
+            name: name,
+            gender: _selectedGender,
+            birthDate: _selectedDateOfBirth!,
+            avatarId: avatarId,
+            parentId: parentId,
+          );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEditMode
+                ? 'Child profile updated successfully'
+                : 'Child profile created successfully',
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+      if (_isEditMode || Navigator.canPop(context)) {
+        Navigator.pop(context, result.child);
+      } else {
+        Navigator.pushReplacementNamed(context, Routes.homeRoute);
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.errorMessage ?? 'Failed to save child profile'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -210,25 +307,34 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                 width: double.infinity,
                 height: 48,
                 child: FilledButton(
-                  onPressed: _continue,
+                  onPressed: _isLoading ? null : _continue,
                   style: FilledButton.styleFrom(
                     backgroundColor: ColorsManager.navy,
                     shape: const StadiumBorder(),
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        StringsManager.continueText,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              StringsManager.continueText,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
                         ),
-                      ),
-                      SizedBox(width: 8),
-                      Icon(Icons.arrow_forward_rounded, size: 18),
-                    ],
-                  ),
                 ),
               ),
             ],
