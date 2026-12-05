@@ -7,7 +7,6 @@ abstract final class AssetsManager {
   static const String appLogo = '$basePath/app_logo.png';
   static const String authLogo = '$basePath/auth_logo.png';
 
-  // Avatars
   static const String avatar1 = '$basePath/avatar_1.png';
   static const String avatar2 = '$basePath/avatar_2.png';
   static const String avatar3 = '$basePath/avatar_3.png';
@@ -33,6 +32,18 @@ abstract final class AssetsManager {
     return 'avatar_3';
   }
 
+  static int avatarIntFromId(String? avatarId) {
+    if (avatarId == null || avatarId.isEmpty) return 3;
+    final parsed = int.tryParse(avatarId);
+    if (parsed != null && parsed >= 1 && parsed <= 6) return parsed;
+    final match = RegExp(r'(\d+)').firstMatch(avatarId);
+    if (match != null) {
+      final numVal = int.tryParse(match.group(1)!);
+      if (numVal != null && numVal >= 1 && numVal <= 6) return numVal;
+    }
+    return 3;
+  }
+
   static String assetFromAvatarId(String? avatarId) {
     if (avatarId == null || avatarId.isEmpty) return avatar3;
     if (avatarIdToAsset.containsKey(avatarId)) {
@@ -41,10 +52,13 @@ abstract final class AssetsManager {
     if (avatarIdToAsset.containsValue(avatarId)) {
       return avatarId;
     }
+    final numVal = int.tryParse(avatarId);
+    if (numVal != null && avatarIdToAsset.containsKey('avatar_$numVal')) {
+      return avatarIdToAsset['avatar_$numVal']!;
+    }
     return avatar3;
   }
 
-  // Home & Auth Illustrations
   static const String childAssessment = '$basePath/child_assessment.png';
   static const String createNewPassword = '$basePath/create_new_password.png';
   static const String doctors = '$basePath/doctors.png';
@@ -54,11 +68,12 @@ abstract final class AssetsManager {
   static const String passwordResetSuccessfully = '$basePath/password_reset_successfully.png';
   static const String verifyCode = '$basePath/verify_code.png';
 
-  // Doctors & Appointments
   static const String doctorHeaderBanner = '$basePath/doctor_header_banner.png';
   static const String doctorMaryam = '$basePath/doctor_maryam.png';
   static const String doctorKarim = '$basePath/doctor_karim.png';
   static const String doctorSarah = '$basePath/doctor_sarah.png';
+  static const String doctorOmar = '$basePath/doctor_omar.png';
+  static const String doctorAdam = '$basePath/doctor_adam.png';
   static const String clinicMapPreview = '$basePath/clinic_map_preview.png';
   static const String reviewerAmira = '$basePath/reviewer_amira.png';
   static const String reviewerDuaa = '$basePath/reviewer_duaa.png';

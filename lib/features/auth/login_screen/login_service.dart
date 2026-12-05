@@ -8,6 +8,7 @@ abstract final class LoginService {
   static Future<LoginResponseModel> login({
     required String email,
     required String password,
+    bool rememberMe = true,
   }) async {
     try {
       final response = await ApiManager.postData(
@@ -18,14 +19,21 @@ abstract final class LoginService {
         },
       );
 
-      final model = LoginResponseModel.fromJson(response.data as Map<String, dynamic>);
+      final model = response.data is Map<String, dynamic>
+          ? LoginResponseModel.fromJson(
+              response.data as Map<String, dynamic>,
+              httpStatusCode: response.statusCode,
+            )
+          : LoginResponseModel(statusCode: response.statusCode);
 
-      if (model.statusCode == 200 || response.statusCode == 200 || response.statusCode == 201) {
+      if (model.isSuccess) {
         await PrefsManager.saveUserData(
+          token: model.token,
           parentId: model.parentId,
           fullName: model.fullName,
           email: model.email,
           phone: model.phone,
+          rememberMe: rememberMe,
         );
       }
 

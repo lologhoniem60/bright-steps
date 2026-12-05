@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import 'widgets/write_review_sheet.dart';
 
 class DoctorReviewsScreen extends StatefulWidget {
   const DoctorReviewsScreen({super.key, required this.doctor});
@@ -27,111 +29,44 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
   }
 
   Future<void> _openWriteReviewSheet() async {
-    final controller = TextEditingController();
-    int rating = _selectedStars;
-
-    await showModalBottomSheet<void>(
+    final result = await showModalBottomSheet<({int rating, String comment})>(
       context: context,
       isScrollControlled: true,
       backgroundColor: ColorsManager.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
       ),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${StringsManager.writeReview} - ${widget.doctor.name}',
-                style: const TextStyle(
-                  color: ColorsManager.navy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  5,
-                  (i) => IconButton(
-                    onPressed: () => setSheetState(() => rating = i + 1),
-                    icon: Icon(
-                      i < rating
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      color: const Color(0xFFFFB300),
-                      size: 32,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: controller,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: 'Share your experience (optional)...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: FilledButton(
-                  onPressed: () {
-                    final reviewerName =
-                        PrefsManager.getFullName()?.trim().isNotEmpty == true
-                            ? PrefsManager.getFullName()!.trim()
-                            : 'Parent';
-                    final text = controller.text.trim().isEmpty
-                        ? 'Rated $rating stars.'
-                        : controller.text.trim();
-                    setState(() {
-                      _selectedStars = rating;
-                      _reviews.insert(
-                        0,
-                        DoctorReviewModel(
-                          reviewerName: reviewerName,
-                          reviewerAvatar: AssetsManager.assetFromAvatarId(
-                            PrefsManager.getChildAvatarId(),
-                          ),
-                          date: 'Just now',
-                          rating: rating.toDouble(),
-                          comment: text,
-                          likesCount: 0,
-                        ),
-                      );
-                    });
-                    Navigator.pop(context);
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ColorsManager.navy,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: const Text(
-                    'Submit Review',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+      builder: (_) => WriteReviewSheet(
+        doctorName: widget.doctor.name,
+        initialRating: _selectedStars,
       ),
     );
-    controller.dispose();
+
+    if (result == null || !mounted) return;
+
+    final reviewerName = PrefsManager.getFullName()?.trim().isNotEmpty == true
+        ? PrefsManager.getFullName()!.trim()
+        : 'Parent';
+    final text = result.comment.isEmpty
+        ? 'Rated ${result.rating} stars.'
+        : result.comment;
+
+    setState(() {
+      _selectedStars = result.rating;
+      _reviews.insert(
+        0,
+        DoctorReviewModel(
+          reviewerName: reviewerName,
+          reviewerAvatar: AssetsManager.assetFromAvatarId(
+            PrefsManager.getChildAvatarId(),
+          ),
+          date: 'Just now',
+          rating: result.rating.toDouble(),
+          comment: text,
+          likesCount: 0,
+        ),
+      );
+    });
   }
 
   @override
@@ -141,130 +76,185 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header
+
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 12.h),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: ColorsManager.navy,
-                      size: 20,
+                  InkWell(
+                    onTap: () => Navigator.maybePop(context),
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: Container(
+                      width: 38.r,
+                      height: 38.r,
+                      decoration: BoxDecoration(
+                        color: ColorsManager.figmaReviewSurface,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: ColorsManager.figmaSkySurface,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: ColorsManager.figmaNavy,
+                        size: 18.r,
+                      ),
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
                   ),
-                  const SizedBox(width: 8),
-                  const Expanded(
+                  SizedBox(width: 10.w),
+                  Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          StringsManager.doctorRatingsTitle,
-                          style: TextStyle(
-                            color: ColorsManager.navy,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                        Flexible(
+                          child: Text(
+                            StringsManager.doctorRatingsTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: ColorsManager.figmaNavy,
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
                         ),
-                        SizedBox(width: 6),
+                        SizedBox(width: 6.w),
                         Icon(
-                          Icons.star_rounded,
-                          color: Color(0xFFFFB300),
-                          size: 22,
+                          Icons.star_border,
+                          color: const Color(0xFFCDD032),
+                          size: 24.r,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 28),
+                  SizedBox(width: 38.r),
                 ],
               ),
             ),
 
-            // Top Doctor Summary Card
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: ColorsManager.paleBlue.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: ColorsManager.border.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
+              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 6.h),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: ColorsManager.white,
-                          backgroundImage:
-                              AssetImage(widget.doctor.avatarAsset),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
+                        Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(3.r),
+                              decoration: BoxDecoration(
+                                color: ColorsManager.figmaReviewSurface,
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(
+                                  color: ColorsManager.figmaBlue,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(11.r),
+                                child: Image.asset(
+                                  widget.doctor.avatarAsset,
+                                  width: 44.r,
+                                  height: 44.r,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Text(
                                 widget.doctor.name,
-                                style: const TextStyle(
-                                  color: ColorsManager.navy,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: ColorsManager.figmaNavy,
+                                  fontSize: 17.sp,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.15,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: List.generate(
-                                  5,
-                                  (i) => Icon(
-                                    i < widget.doctor.rating.round()
-                                        ? Icons.star_rounded
-                                        : Icons.star_border_rounded,
-                                    color: const Color(0xFF4CAF50),
-                                    size: 18,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 10.h),
+                        Text(
+                          'Top-rated doctor\nthis week',
+                          style: TextStyle(
+                            color: ColorsManager.figmaNavy,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Row(
+                  ),
+                  SizedBox(width: 12.w),
+
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _openWriteReviewSheet,
-                            icon: const Icon(
-                              Icons.edit_outlined,
-                              size: 16,
-                              color: ColorsManager.blue,
-                            ),
-                            label: const Text(
-                              StringsManager.writeReview,
-                              style: TextStyle(
-                                color: ColorsManager.blue,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: ColorsManager.white,
-                              side: const BorderSide(color: ColorsManager.blue),
-                              shape: const StadiumBorder(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: List.generate(
+                            5,
+                            (i) => Icon(
+                              Icons.star_border_rounded,
+                              color: const Color(0xFF4CAF50),
+                              size: 24.r,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.icon(
+                        SizedBox(height: 8.h),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 36.h,
+                          child: OutlinedButton(
+                            onPressed: _openWriteReviewSheet,
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: ColorsManager.white,
+                              side: const BorderSide(
+                                color: ColorsManager.figmaSkySurface,
+                                width: 1.4,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(31.r),
+                              ),
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  StringsManager.writeReview,
+                                  style: TextStyle(
+                                    color: ColorsManager.figmaBlue,
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 5.w),
+                                Icon(
+                                  Icons.edit_rounded,
+                                  size: 15.r,
+                                  color: ColorsManager.figmaBlue,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 38.h,
+                          child: FilledButton(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -274,175 +264,202 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.send_rounded, size: 15),
-                            label: const Text(
-                              StringsManager.sendMessage,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
                             style: FilledButton.styleFrom(
-                              backgroundColor: ColorsManager.navy,
-                              shape: const StadiumBorder(),
+                              backgroundColor: ColorsManager.figmaNavy,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(37.r),
+                              ),
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  StringsManager.sendMessage,
+                                  style: TextStyle(
+                                    color: ColorsManager.white,
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(width: 6.w),
+                                Icon(
+                                  Icons.send_rounded,
+                                  size: 15.r,
+                                  color: ColorsManager.figmaSkySurface,
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
 
-            // Reviews List
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
+              child: const Divider(
+                color: ColorsManager.figmaSkySurface,
+                thickness: 1.2,
+              ),
+            ),
+
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+                padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 16.h),
                 itemCount: _reviews.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => Padding(
+                  padding: EdgeInsets.symmetric(vertical: 10.h),
+                  child: const Divider(
+                    color: ColorsManager.figmaIceBlue,
+                    thickness: 1.2,
+                  ),
+                ),
                 itemBuilder: (context, index) {
                   final review = _reviews[index];
                   final isLiked = _likedIndices.contains(index);
                   final likes = review.likesCount + (isLiked ? 1 : 0);
 
-                  return Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: ColorsManager.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: ColorsManager.border.withValues(alpha: 0.45),
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x0D000000),
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    review.date,
-                                    style: const TextStyle(
-                                      color: ColorsManager.muted,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    review.reviewerName,
-                                    style: const TextStyle(
-                                      color: ColorsManager.navy,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: List.generate(
-                                  5,
-                                  (i) => Icon(
-                                    i < review.rating.round()
-                                        ? Icons.star_rounded
-                                        : Icons.star_border_rounded,
-                                    color: const Color(0xFFFFB300),
-                                    size: 16,
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  review.date,
+                                  style: TextStyle(
+                                    color: ColorsManager.figmaNavy,
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
+                                Text(
+                                  review.reviewerName,
+                                  style: TextStyle(
+                                    color: ColorsManager.figmaNavy,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 4.h),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: List.generate(
+                                5,
+                                (i) => Icon(
+                                  i < review.rating.round()
+                                      ? Icons.star_rounded
+                                      : Icons.star_border_rounded,
+                                  color: const Color(0xFFFFB300),
+                                  size: 16.r,
+                                ),
                               ),
-                              const SizedBox(height: 6),
-                              Text(
+                            ),
+                            SizedBox(height: 6.h),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
                                 review.comment,
-                                style: const TextStyle(
-                                  color: ColorsManager.ink,
-                                  fontSize: 12,
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: ColorsManager.figmaTeal,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
                                   height: 1.35,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    if (isLiked) {
-                                      _likedIndices.remove(index);
-                                    } else {
-                                      _likedIndices.add(index);
-                                    }
-                                  });
-                                },
+                            ),
+                            SizedBox(height: 8.h),
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  if (isLiked) {
+                                    _likedIndices.remove(index);
+                                  } else {
+                                    _likedIndices.add(index);
+                                  }
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 5.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: ColorsManager.figmaReviewSurface,
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  border: Border.all(
+                                    color: isLiked
+                                        ? ColorsManager.figmaBlue
+                                        : ColorsManager.figmaSkySurface,
+                                  ),
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
+                                    Text(
+                                      '$likes Likes',
+                                      style: TextStyle(
+                                        color: ColorsManager.figmaBlue,
+                                        fontSize: 11.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    SizedBox(width: 5.w),
                                     Icon(
                                       isLiked
                                           ? Icons.thumb_up_rounded
                                           : Icons.thumb_up_outlined,
-                                      size: 15,
-                                      color: isLiked
-                                          ? ColorsManager.blue
-                                          : ColorsManager.muted,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '$likes Likes',
-                                      style: TextStyle(
-                                        color: isLiked
-                                            ? ColorsManager.blue
-                                            : ColorsManager.muted,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      size: 14.r,
+                                      color: ColorsManager.figmaBlue,
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        CircleAvatar(
-                          radius: 26,
-                          backgroundColor: ColorsManager.paleBlue,
-                          backgroundImage: AssetImage(review.reviewerAvatar),
-                        ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(width: 12.w),
+                      CircleAvatar(
+                        radius: 30.r,
+                        backgroundColor: ColorsManager.figmaReviewSurface,
+                        backgroundImage: AssetImage(review.reviewerAvatar),
+                      ),
+                    ],
                   );
                 },
               ),
             ),
 
-            // Bottom Return Button
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 24, 16),
+              padding: EdgeInsets.fromLTRB(36.w, 8.h, 36.w, 18.h),
               child: SizedBox(
                 width: double.infinity,
-                height: 44,
+                height: 44.h,
                 child: FilledButton.icon(
                   onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text(
+                  icon: Icon(Icons.chevron_left_rounded, size: 22.r),
+                  label: Text(
                     StringsManager.returnToDoctorProfile,
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 14.sp),
                   ),
                   style: FilledButton.styleFrom(
-                    backgroundColor: ColorsManager.navy,
-                    shape: const StadiumBorder(),
+                    backgroundColor: ColorsManager.figmaNavy,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(37.r),
+                    ),
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../resources/colors_manager.dart';
 
@@ -33,12 +34,12 @@ class CustomTextField extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       keyboardType: keyboardType,
       obscureText: obscureText,
-      style: const TextStyle(fontSize: 13, color: ColorsManager.ink),
+      style: TextStyle(fontSize: 15.sp, color: ColorsManager.ink),
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon, size: 18),
+        prefixIcon: Icon(icon, size: 20.r),
         suffixIcon: suffix,
-        prefixIconConstraints: const BoxConstraints(minWidth: 42),
+        prefixIconConstraints: BoxConstraints(minWidth: 46.w),
       ),
     );
   }

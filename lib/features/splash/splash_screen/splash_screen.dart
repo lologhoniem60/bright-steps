@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
+import '../../kids_profile/kids_profile_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -25,15 +27,49 @@ class _SplashScreenState extends State<SplashScreen> {
     _timer = Timer(const Duration(milliseconds: 2200), _goNext);
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
     _timer?.cancel();
     if (!mounted) return;
     final bool onboardingSeen = PrefsManager.isOnboardingSeen();
-    if (onboardingSeen) {
-      Navigator.pushReplacementNamed(context, Routes.loginRoute);
-    } else {
+    if (!onboardingSeen) {
       Navigator.pushReplacementNamed(context, Routes.onboardingRoute);
+      return;
     }
+
+    final parentId = PrefsManager.getParentId();
+    if (PrefsManager.isRememberMe() &&
+        PrefsManager.isTokenValid() &&
+        parentId != null) {
+      final result = await KidsProfileService.fetchChildrenByParent(parentId);
+      if (!mounted) return;
+      if (!result.isSuccess) {
+        await PrefsManager.clearUserData();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.errorMessage ??
+                  'Unable to connect to the server. Please sign in again.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+        Navigator.pushReplacementNamed(context, Routes.loginRoute);
+        return;
+      }
+      if (result.children.isEmpty) {
+        Navigator.pushReplacementNamed(context, Routes.kidsProfileRoute);
+      } else {
+        Navigator.pushReplacementNamed(
+          context,
+          Routes.selectChildRoute,
+          arguments: result.children,
+        );
+      }
+      return;
+    }
+
+    Navigator.pushReplacementNamed(context, Routes.loginRoute);
   }
 
   @override
@@ -52,14 +88,14 @@ class _SplashScreenState extends State<SplashScreen> {
             Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
                 child: TextButton(
                   onPressed: _goNext,
-                  child: const Text(
+                  child: Text(
                     StringsManager.skip,
                     style: TextStyle(
                       color: ColorsManager.blue,
-                      fontSize: 16,
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -73,12 +109,12 @@ class _SplashScreenState extends State<SplashScreen> {
                   children: [
                     Image.asset(
                       AssetsManager.appLogo,
-                      height: 290,
+                      height: 320.h,
                       fit: BoxFit.contain,
                     ),
-                    const SizedBox(height: 50),
-                    const CupertinoActivityIndicator(
-                      radius: 16,
+                    SizedBox(height: 54.h),
+                    CupertinoActivityIndicator(
+                      radius: 18.r > 0 ? 18.r : 16,
                       color: ColorsManager.blue,
                     ),
                   ],

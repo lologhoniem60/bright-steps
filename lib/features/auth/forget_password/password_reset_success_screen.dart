@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -15,37 +16,37 @@ class PasswordResetSuccessScreen extends StatelessWidget {
       backgroundColor: ColorsManager.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 22.h),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
                 AssetsManager.passwordResetSuccessfully,
-                height: 180,
+                height: 200.h,
                 fit: BoxFit.contain,
               ),
-              const SizedBox(height: 32),
-              const Text(
+              SizedBox(height: 34.h),
+              Text(
                 StringsManager.passwordResetSuccessTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ColorsManager.navy,
-                  fontSize: 26,
+                  fontSize: 28.sp,
                   fontWeight: FontWeight.w800,
                   height: 1.15,
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text(
+              SizedBox(height: 14.h),
+              Text(
                 StringsManager.passwordResetSuccessSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ColorsManager.sky,
-                  fontSize: 14,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 40),
+              SizedBox(height: 44.h),
               CustomPrimaryButton(
                 label: StringsManager.continueToSignIn,
                 onPressed: () {

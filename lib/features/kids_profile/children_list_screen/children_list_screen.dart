@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
@@ -119,7 +120,18 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
     );
 
     await _loadChildren();
-    if (_selectedChildId == null && _children.isNotEmpty) {
+    if (!mounted) return;
+    if (_children.isEmpty) {
+      await PrefsManager.clearChildData();
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.kidsProfileRoute,
+        (route) => false,
+      );
+      return;
+    }
+    if (_selectedChildId == null) {
       await KidsProfileService.selectChild(_children.first);
       if (mounted) {
         setState(() => _selectedChildId = _children.first.childId);
@@ -133,15 +145,15 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
       backgroundColor: ColorsManager.white,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorsManager.blue),
+          icon: Icon(Icons.arrow_back, color: ColorsManager.blue, size: 24.r),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
+        title: Text(
           StringsManager.myChildren,
           style: TextStyle(
             color: ColorsManager.navy,
             fontWeight: FontWeight.w800,
-            fontSize: 20,
+            fontSize: 22.sp,
           ),
         ),
         centerTitle: true,
@@ -152,10 +164,10 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
         onPressed: () => _openChildProfile(null),
         backgroundColor: ColorsManager.navy,
         foregroundColor: ColorsManager.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
+        icon: Icon(Icons.add_rounded, size: 22.r),
+        label: Text(
           StringsManager.addChild,
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp),
         ),
       ),
       body: SafeArea(
@@ -166,14 +178,14 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                 child: _children.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
-                          SizedBox(height: 160),
+                        children: [
+                          SizedBox(height: 180.h),
                           Center(
                             child: Text(
                               StringsManager.noChildrenYet,
                               style: TextStyle(
                                 color: ColorsManager.muted,
-                                fontSize: 16,
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -181,13 +193,12 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                         ],
                       )
                     : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+                        padding: EdgeInsets.fromLTRB(22.w, 18.h, 22.w, 108.h),
                         itemCount: _children.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 18.w,
+                          mainAxisSpacing: 18.h,
                           childAspectRatio: 0.76,
                         ),
                         itemBuilder: (context, index) {
@@ -209,7 +220,7 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                       color: ColorsManager.paleBlue,
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(22.r),
                                       border: Border.all(
                                         color: isSelected
                                             ? ColorsManager.blue
@@ -222,28 +233,28 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                                       children: [
                                         Center(
                                           child: Padding(
-                                            padding: const EdgeInsets.all(14),
+                                            padding: EdgeInsets.all(14.r),
                                             child: Column(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
                                                 CircleAvatar(
-                                                  radius: 40,
+                                                  radius: 46.r,
                                                   backgroundColor:
                                                       ColorsManager.white,
                                                   backgroundImage:
                                                       AssetImage(avatarAsset),
                                                 ),
-                                                const SizedBox(height: 10),
+                                                SizedBox(height: 12.h),
                                                 Text(
                                                   displayName,
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   textAlign: TextAlign.center,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color: ColorsManager.navy,
-                                                    fontSize: 15,
+                                                    fontSize: 16.sp,
                                                     fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
@@ -252,18 +263,18 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                                           ),
                                         ),
                                         Positioned(
-                                          top: 2,
-                                          right: 2,
+                                          top: 4.h,
+                                          right: 4.w,
                                           child: IconButton(
                                             onPressed: () =>
                                                 _confirmAndDeleteChild(child),
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.delete_outline_rounded,
                                               color: Colors.red,
-                                              size: 20,
+                                              size: 22.r,
                                             ),
                                             tooltip: 'Delete',
-                                            padding: const EdgeInsets.all(6),
+                                            padding: EdgeInsets.all(6.r),
                                             constraints: const BoxConstraints(),
                                           ),
                                         ),
@@ -272,10 +283,10 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              SizedBox(height: 10.h),
                               SizedBox(
                                 width: double.infinity,
-                                height: 34,
+                                height: 38.h,
                                 child: isSelected
                                     ? const SizedBox.shrink()
                                     : FilledButton(
@@ -285,10 +296,10 @@ class _ChildrenListScreenState extends State<ChildrenListScreen> {
                                           shape: const StadiumBorder(),
                                           padding: EdgeInsets.zero,
                                         ),
-                                        child: const Text(
+                                        child: Text(
                                           StringsManager.switchProfile,
                                           style: TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 14.sp,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),

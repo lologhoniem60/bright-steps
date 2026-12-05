@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import '../../../models/onboarding_model.dart';
@@ -14,33 +15,37 @@ class OnboardingContentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: 26.w),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
-            height: 260,
-            width: double.infinity,
-            child: Image.asset(data.image, fit: BoxFit.contain),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 290.h),
+              child: SizedBox(
+                width: double.infinity,
+                child: Image.asset(data.image, fit: BoxFit.contain),
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 18.h),
           Text(
             data.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: ColorsManager.navy,
-              fontSize: 25,
+              fontSize: 28.sp,
               height: 1.08,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 12.h),
           Text(
             data.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: ColorsManager.blue,
-              fontSize: 15,
+            style: TextStyle(
+              color: ColorsManager.sky,
+              fontSize: 16.sp,
               height: 1.15,
               fontWeight: FontWeight.w500,
             ),

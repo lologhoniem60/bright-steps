@@ -4,7 +4,7 @@ import '../../../core/errors/app_exceptions.dart';
 import '../../../models/auth_message_response_model.dart';
 
 abstract final class ForgetPasswordService {
-  /// Sends a password reset verification code to [emailOrPhone].
+
   static Future<AuthMessageResponseModel> forgotPassword({
     required String emailOrPhone,
   }) {
@@ -14,7 +14,6 @@ abstract final class ForgetPasswordService {
     );
   }
 
-  /// Verifies the 4-digit OTP [code] sent to [email].
   static Future<AuthMessageResponseModel> verifyCode({
     required String email,
     required String code,
@@ -28,7 +27,6 @@ abstract final class ForgetPasswordService {
     );
   }
 
-  /// Resets the password for [email] using the verified [code].
   static Future<AuthMessageResponseModel> resetPassword({
     required String email,
     required String code,

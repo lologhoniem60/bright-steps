@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
@@ -61,7 +62,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           });
         },
         onContinue: () {
-          // Keep current selection
+
         },
       ),
     );
@@ -176,15 +177,15 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       backgroundColor: ColorsManager.white,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorsManager.blue),
+          icon: Icon(Icons.arrow_back, color: ColorsManager.blue, size: 24.r),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
+        title: Text(
           StringsManager.kidsProfile,
           style: TextStyle(
             color: ColorsManager.navy,
             fontWeight: FontWeight.w800,
-            fontSize: 20,
+            fontSize: 22.sp,
           ),
         ),
         centerTitle: true,
@@ -193,7 +194,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 18.h),
           child: Column(
             children: [
               GestureDetector(
@@ -202,29 +203,28 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                   alignment: Alignment.bottomRight,
                   children: [
                     CircleAvatar(
-                      radius: 75,
+                      radius: 82.r,
                       backgroundColor: ColorsManager.paleBlue,
                       backgroundImage: AssetImage(_selectedAvatar),
                     ),
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(9.r),
                       decoration: BoxDecoration(
                         color: ColorsManager.blue,
                         shape: BoxShape.rectangle,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.camera_alt_outlined,
                         color: Colors.white,
-                        size: 20,
+                        size: 22.r,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 34.h),
 
-              // Full Name Row / Input
               _buildFieldCard(
                 icon: Icons.person_rounded,
                 iconColor: const Color(0xFF9E5DF2),
@@ -237,16 +237,15 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                     focusedBorder: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ColorsManager.ink,
-                    fontSize: 14,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 18.h),
 
-              // Date of Birth Row / Input
               _buildFieldCard(
                 icon: Icons.calendar_month_rounded,
                 iconColor: const Color(0xFFFF6B6B),
@@ -259,14 +258,13 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                     color: dobFormatted.isEmpty
                         ? ColorsManager.muted
                         : ColorsManager.ink,
-                    fontSize: 14,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 18.h),
 
-              // Gender Row / Input
               _buildFieldCard(
                 icon: Icons.male_rounded,
                 iconColor: ColorsManager.blue,
@@ -275,16 +273,16 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                   child: DropdownButton<String>(
                     value: _selectedGender,
                     isExpanded: true,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                    icon: Icon(Icons.keyboard_arrow_down_rounded, size: 24.r),
                     items: [StringsManager.male, StringsManager.female]
                         .map(
                           (g) => DropdownMenuItem(
                             value: g,
                             child: Text(
                               g,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: ColorsManager.ink,
-                                fontSize: 14,
+                                fontSize: 15.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -301,11 +299,11 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 36),
+              SizedBox(height: 38.h),
 
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 52.h,
                 child: FilledButton(
                   onPressed: _isLoading ? null : _continue,
                   style: FilledButton.styleFrom(
@@ -313,26 +311,26 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                     shape: const StadiumBorder(),
                   ),
                   child: _isLoading
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
+                      ? SizedBox(
+                          height: 24.r,
+                          width: 24.r,
+                          child: const CircularProgressIndicator(
                             strokeWidth: 2.5,
                             color: Colors.white,
                           ),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               StringsManager.continueText,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16,
+                                fontSize: 17.sp,
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_forward_rounded, size: 18),
+                            SizedBox(width: 8.w),
+                            Icon(Icons.arrow_forward_rounded, size: 20.r),
                           ],
                         ),
                 ),
@@ -353,26 +351,28 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     VoidCallback? onTap,
   }) {
     return Container(
-      height: 56,
+      height: 62.h,
       decoration: BoxDecoration(
-        color: ColorsManager.paleBlue.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorsManager.border.withValues(alpha: 0.4)),
+        color: ColorsManager.figmaIceBlue,
+        borderRadius: BorderRadius.circular(18.r),
+        border: const Border.fromBorderSide(
+          BorderSide(color: ColorsManager.figmaSkySurface),
+        ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 18.w),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 24),
-          const SizedBox(width: 12),
+          Icon(icon, color: iconColor, size: 26.r),
+          SizedBox(width: 14.w),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: ColorsManager.ink,
               fontWeight: FontWeight.w600,
-              fontSize: 14,
+              fontSize: 15.sp,
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: 16.w),
           Expanded(
             child: GestureDetector(
               onTap: onTap,
@@ -382,7 +382,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           ),
           if (trailingIcon != null)
             IconButton(
-              icon: Icon(trailingIcon, color: const Color(0xFFFF6B6B), size: 20),
+              icon: Icon(trailingIcon, color: const Color(0xFFFF6B6B), size: 22.r),
               onPressed: onTap,
             ),
         ],

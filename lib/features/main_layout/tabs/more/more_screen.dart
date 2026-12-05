@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../core/prefs_manager/prefs_manager.dart';
 import '../../../../core/resources/colors_manager.dart';
@@ -23,11 +24,12 @@ class MoreScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: ColorsManager.white,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           StringsManager.more,
           style: TextStyle(
             color: ColorsManager.navy,
             fontWeight: FontWeight.w800,
+            fontSize: 22.sp,
           ),
         ),
         centerTitle: true,
@@ -35,21 +37,21 @@ class MoreScreen extends StatelessWidget {
         elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
         child: Column(
           children: [
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 54.h,
               child: FilledButton.icon(
                 onPressed: () =>
                     Navigator.pushNamed(context, Routes.childrenListRoute),
-                icon: const Icon(Icons.switch_account_rounded),
-                label: const Text(
+                icon: Icon(Icons.switch_account_rounded, size: 22.r),
+                label: Text(
                   StringsManager.switchChildProfile,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 16.sp,
                   ),
                 ),
                 style: FilledButton.styleFrom(
@@ -61,16 +63,16 @@ class MoreScreen extends StatelessWidget {
             const Spacer(),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 54.h,
               child: OutlinedButton.icon(
                 onPressed: () => _signOut(context),
-                icon: const Icon(Icons.logout_rounded, color: Colors.red),
-                label: const Text(
+                icon: Icon(Icons.logout_rounded, color: Colors.red, size: 22.r),
+                label: Text(
                   StringsManager.signOut,
                   style: TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 16.sp,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(

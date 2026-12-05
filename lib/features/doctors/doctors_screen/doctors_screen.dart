@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -37,8 +38,9 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           doctor.primarySpecialty == _selectedType ||
           doctor.specialties.contains(_selectedType);
 
-      final matchesGov = _selectedGovernorate == StringsManager.allGovernorates ||
-          doctor.governorate == _selectedGovernorate;
+      final matchesGov =
+          _selectedGovernorate == StringsManager.allGovernorates ||
+              doctor.governorate == _selectedGovernorate;
 
       return matchesQuery && matchesType && matchesGov;
     }).toList();
@@ -53,65 +55,66 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header Banner
+
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F4FC),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: ColorsManager.figmaSkySurface,
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(27.r)),
               ),
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 16.h),
               child: Column(
                 children: [
                   Row(
                     children: [
                       IconButton(
                         onPressed: () => Navigator.maybePop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: ColorsManager.navy,
-                          size: 20,
+                          color: ColorsManager.figmaNavy,
+                          size: 22.r,
                         ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
-                      const SizedBox(width: 8),
-                      Image.asset(AssetsManager.appLogo, height: 30),
+                      SizedBox(width: 10.w),
+                      Image.asset(AssetsManager.appLogo, height: 34.h),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 8.h),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               StringsManager.doctors,
                               style: TextStyle(
-                                color: ColorsManager.navy,
-                                fontSize: 28,
+                                color: ColorsManager.figmaNavy,
+                                fontSize: 40.sp,
                                 fontWeight: FontWeight.w900,
-                                height: 1.1,
+                                height: 1.05,
                               ),
                             ),
-                            SizedBox(height: 6),
+                            SizedBox(height: 8.h),
                             Text(
                               StringsManager.doctorsSubtitle,
                               style: TextStyle(
-                                color: ColorsManager.sky,
-                                fontSize: 13,
+                                color: ColorsManager.figmaTeal,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Image.asset(
                         AssetsManager.doctorHeaderBanner,
-                        height: 88,
+                        height: 132.h,
                         fit: BoxFit.contain,
                       ),
                     ],
@@ -120,55 +123,61 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
               ),
             ),
 
-            // Body
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 28.h),
                 children: [
-                  // Search Field
+
                   TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
+                    style: TextStyle(fontSize: 15.sp, color: ColorsManager.figmaNavy),
                     decoration: InputDecoration(
                       hintText: StringsManager.searchForDoctor,
-                      prefixIcon:
-                          const Icon(Icons.search, color: ColorsManager.muted),
+                      hintStyle: TextStyle(
+                        color: ColorsManager.figmaTeal,
+                        fontSize: 14.sp,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: ColorsManager.figmaNavy,
+                        size: 22.r,
+                      ),
                       filled: true,
-                      fillColor: ColorsManager.paleBlue.withValues(alpha: 0.7),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      fillColor: ColorsManager.figmaIceBlue,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12.h),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide(
-                          color: ColorsManager.border.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(24.r),
+                        borderSide: const BorderSide(
+                          color: ColorsManager.figmaSkySurface,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                         borderSide: const BorderSide(
-                          color: ColorsManager.blue,
+                          color: ColorsManager.figmaBlue,
                           width: 1.5,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 18.h),
 
-                  // Doctor Type Chips
-                  const Text(
+                  Text(
                     StringsManager.doctorType,
                     style: TextStyle(
-                      color: ColorsManager.navy,
-                      fontSize: 15,
+                      color: ColorsManager.figmaNavy,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 12.h),
                   SizedBox(
-                    height: 36,
+                    height: 46.h,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: DoctorModel.specialtyFilters.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      separatorBuilder: (_, _) => SizedBox(width: 10.w),
                       itemBuilder: (context, index) {
                         final type = DoctorModel.specialtyFilters[index];
                         final isSelected = type == _selectedType;
@@ -178,57 +187,57 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? ColorsManager.white
-                                  : ColorsManager.navy,
-                              fontSize: 12,
+                                  : ColorsManager.figmaNavy,
+                              fontSize: 15.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           selected: isSelected,
                           onSelected: (_) =>
                               setState(() => _selectedType = type),
-                          selectedColor: ColorsManager.blue,
-                          backgroundColor: ColorsManager.paleBlue,
+                          selectedColor: ColorsManager.figmaBlue,
+                          backgroundColor: ColorsManager.figmaChipBlue,
                           showCheckmark: false,
                           side: BorderSide(
                             color: isSelected
-                                ? ColorsManager.blue
-                                : ColorsManager.border.withValues(alpha: 0.5),
+                                ? ColorsManager.figmaBlue
+                                : ColorsManager.figmaSkySurface,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(13.r),
                           ),
                         );
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 18.h),
 
-                  // Location Dropdown
-                  const Text(
+                  Text(
                     StringsManager.location,
                     style: TextStyle(
-                      color: ColorsManager.navy,
-                      fontSize: 15,
+                      color: ColorsManager.figmaNavy,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 10.h),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                     decoration: BoxDecoration(
-                      color: ColorsManager.paleBlue.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: ColorsManager.border.withValues(alpha: 0.5),
+                      color: ColorsManager.figmaMintSurface,
+                      borderRadius: BorderRadius.circular(13.r),
+                      border: const Border.fromBorderSide(
+                        BorderSide(color: ColorsManager.figmaSkySurface),
                       ),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _selectedGovernorate,
                         isExpanded: true,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          color: ColorsManager.navy,
+                          color: ColorsManager.figmaNavy,
+                          size: 24.r,
                         ),
                         items: DoctorModel.governorates
                             .map(
@@ -238,9 +247,9 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                                   gov == StringsManager.allGovernorates
                                       ? StringsManager.selectGovernorate
                                       : gov,
-                                  style: const TextStyle(
-                                    color: ColorsManager.ink,
-                                    fontSize: 13,
+                                  style: TextStyle(
+                                    color: ColorsManager.figmaNavy,
+                                    fontSize: 15.sp,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -255,18 +264,17 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 20.h),
 
-                  // Doctor Cards
                   if (doctors.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 54.h),
                       child: Center(
                         child: Text(
                           StringsManager.noDoctorsFound,
                           style: TextStyle(
                             color: ColorsManager.muted,
-                            fontSize: 15,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -292,19 +300,19 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         arguments: doctor,
       ),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(14),
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.all(14.r),
         decoration: BoxDecoration(
-          color: ColorsManager.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: ColorsManager.border.withValues(alpha: 0.55),
+          color: ColorsManager.figmaWarmCream,
+          borderRadius: BorderRadius.circular(24.r),
+          border: const Border.fromBorderSide(
+            BorderSide(color: ColorsManager.figmaSkySurface),
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x12000000),
-              blurRadius: 8,
-              offset: Offset(0, 3),
+              color: ColorsManager.figmaShadow,
+              blurRadius: 8.r,
+              offset: Offset(0, 3.h),
             ),
           ],
         ),
@@ -312,11 +320,11 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 32,
-              backgroundColor: ColorsManager.paleBlue,
+              radius: 40.r,
+              backgroundColor: ColorsManager.figmaIceBlue,
               backgroundImage: AssetImage(doctor.avatarAsset),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 14.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,55 +336,66 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                           doctor.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: ColorsManager.navy,
-                            fontSize: 15,
+                          style: TextStyle(
+                            color: ColorsManager.figmaNavy,
+                            fontSize: 19.sp,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
-                      Text(
-                        doctor.governorate,
-                        style: const TextStyle(
-                          color: ColorsManager.sky,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: ColorsManager.figmaTeal,
+                            size: 17.r,
+                          ),
+                          SizedBox(width: 2.w),
+                          Text(
+                            doctor.governorate,
+                            style: TextStyle(
+                              color: ColorsManager.figmaTeal,
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 4.h),
                   Text(
                     doctor.primarySpecialty,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: ColorsManager.muted,
-                      fontSize: 12,
+                    style: TextStyle(
+                      color: ColorsManager.figmaTeal,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 12.h),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.star_rounded,
-                        color: Color(0xFFFFB300),
-                        size: 18,
+                        color: const Color(0xFFFFB300),
+                        size: 22.r,
                       ),
-                      const SizedBox(width: 3),
+                      SizedBox(width: 4.w),
                       Text(
                         doctor.rating.toStringAsFixed(1),
-                        style: const TextStyle(
-                          color: ColorsManager.ink,
-                          fontSize: 13,
+                        style: TextStyle(
+                          color: ColorsManager.figmaNavy,
+                          fontSize: 16.sp,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10.w),
                       Expanded(
                         child: SizedBox(
-                          height: 30,
+                          height: 38.h,
                           child: FilledButton(
                             onPressed: () => Navigator.pushNamed(
                               context,
@@ -384,28 +403,41 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                               arguments: doctor,
                             ),
                             style: FilledButton.styleFrom(
-                              backgroundColor: ColorsManager.paleBlue,
-                              foregroundColor: ColorsManager.navy,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
+                              backgroundColor: ColorsManager.figmaIceBlue,
+                              foregroundColor: ColorsManager.figmaNavy,
+                              padding: EdgeInsets.symmetric(horizontal: 8.w),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(11.r),
                               ),
                               elevation: 0,
                             ),
-                            child: const Text(
-                              StringsManager.bookAppointment,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.calendar_month_outlined,
+                                  size: 16.r,
+                                  color: ColorsManager.figmaNavy,
+                                ),
+                                SizedBox(width: 6.w),
+                                Flexible(
+                                  child: Text(
+                                    StringsManager.bookAppointment,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 6.w),
                       IconButton(
                         onPressed: () {
                           setState(() {
@@ -421,7 +453,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
                           color: isFav ? Colors.red : ColorsManager.muted,
-                          size: 20,
+                          size: 22.r,
                         ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),

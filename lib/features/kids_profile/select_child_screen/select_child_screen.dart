@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
@@ -64,51 +65,50 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
         onPressed: _addChild,
         backgroundColor: ColorsManager.navy,
         foregroundColor: ColorsManager.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
+        icon: Icon(Icons.add_rounded, size: 22.r),
+        label: Text(
           StringsManager.addChild,
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp),
         ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 22.h),
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              Image.asset(AssetsManager.appLogo, height: 48),
-              const SizedBox(height: 20),
-              const Text(
+              SizedBox(height: 14.h),
+              Image.asset(AssetsManager.appLogo, height: 54.h),
+              SizedBox(height: 22.h),
+              Text(
                 StringsManager.selectChild,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ColorsManager.navy,
-                  fontSize: 24,
+                  fontSize: 28.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 10.h),
+              Text(
                 StringsManager.selectChildSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ColorsManager.sky,
-                  fontSize: 14,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: 30.h),
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : GridView.builder(
-                        padding: const EdgeInsets.only(bottom: 80),
+                        padding: EdgeInsets.only(bottom: 92.h),
                         itemCount: _children.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 18.w,
+                          mainAxisSpacing: 18.h,
                           childAspectRatio: 0.92,
                         ),
                         itemBuilder: (context, index) {
@@ -125,30 +125,30 @@ class _SelectChildScreenState extends State<SelectChildScreen> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: ColorsManager.paleBlue,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(22.r),
                                 border: Border.all(
                                   color: ColorsManager.border
                                       .withValues(alpha: 0.45),
                                 ),
                               ),
-                              padding: const EdgeInsets.all(14),
+                              padding: EdgeInsets.all(16.r),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   CircleAvatar(
-                                    radius: 44,
+                                    radius: 48.r,
                                     backgroundColor: ColorsManager.white,
                                     backgroundImage: AssetImage(avatarAsset),
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: 14.h),
                                   Text(
                                     displayName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: ColorsManager.navy,
-                                      fontSize: 15,
+                                      fontSize: 17.sp,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),

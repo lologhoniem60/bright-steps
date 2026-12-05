@@ -1,6 +1,5 @@
 class Validations {
 
-
   static String? validateFirstName(String? name) {
     if (name == null || name.trim().isEmpty) {
       return "First name is required";

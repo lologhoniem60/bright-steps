@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
@@ -90,7 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _isLoading = false;
       });
 
-      if (result.statusCode == 200 || result.statusCode == 201) {
+      if (result.isSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result.message ?? 'تم إنشاء الحساب بنجاح'),
@@ -114,32 +115,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          padding: EdgeInsets.fromLTRB(22.w, 10.h, 22.w, 18.h),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 6),
+                SizedBox(height: 8.h),
                 const AuthHeaderWidget(
                   title: StringsManager.createYourAccount,
                   subtitle: StringsManager.registerSubtitle,
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 16.h),
                 CustomTextField(
                   controller: _firstNameController,
                   validator: Validations.validateFirstName,
                   hint: StringsManager.firstNameHint,
                   icon: Icons.person_outline_rounded,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 CustomTextField(
                   controller: _secondNameController,
                   validator: Validations.validateLastName,
                   hint: StringsManager.secondNameHint,
                   icon: Icons.person_outline_rounded,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 CustomTextField(
                   controller: _emailController,
                   validator: Validations.validateEmail,
@@ -147,7 +148,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   icon: Icons.mail_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 CustomTextField(
                   controller: _phoneController,
                   validator: Validations.validatePhone,
@@ -155,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 CustomTextField(
                   controller: _passwordController,
                   focusNode: _passwordFocusNode,
@@ -170,15 +171,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _passwordVisible
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      size: 18,
+                      size: 20.r,
                     ),
                   ),
                 ),
                 if (_isPasswordFocused || _passwordController.text.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: 10.h),
                   PasswordCriteriaWidget(password: _passwordController.text),
                 ],
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 CustomTextField(
                   controller: _confirmPasswordController,
                   validator: (value) => Validations.validatePasswordConfirmation(
@@ -195,11 +196,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _confirmVisible
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      size: 18,
+                      size: 20.r,
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 18.h),
                 _isLoading
                     ? const Center(
                         child: CircularProgressIndicator(color: ColorsManager.blue),
@@ -207,30 +208,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     : CustomPrimaryButton(
                         label: StringsManager.signUp,
                         onPressed: signup,
-                        height: 46,
+                        height: 50,
                         arrow: true,
                       ),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 const AuthOrDivider(),
-                const SizedBox(height: 12),
+                SizedBox(height: 14.h),
                 Center(
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         StringsManager.alreadyHaveAccount,
                         style: TextStyle(
                           color: ColorsManager.muted,
-                          fontSize: 12,
+                          fontSize: 13.sp,
                         ),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pushReplacementNamed(context, Routes.loginRoute),
-                        child: const Text(
+                        child: Text(
                           StringsManager.signIn,
                           style: TextStyle(
                             color: ColorsManager.blue,
-                            fontSize: 12,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

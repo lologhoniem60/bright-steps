@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../core/prefs_manager/prefs_manager.dart';
 import '../../../../core/resources/assets_manager.dart';
@@ -82,32 +83,32 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Header Banner with Logo, Bell, Avatar, Welcome & Quote
+
             Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F4FC),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: ColorsManager.figmaSkySurface,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(27.r)),
               ),
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+              padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 20.h),
               child: Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Image.asset(AssetsManager.appLogo, height: 32),
+                      Image.asset(AssetsManager.appLogo, height: 36.h),
                       Stack(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.notifications_none_rounded,
                             color: ColorsManager.blue,
-                            size: 26,
+                            size: 28.r,
                           ),
                           Positioned(
                             right: 0,
                             top: 0,
                             child: Container(
-                              width: 8,
-                              height: 8,
+                              width: 9.r,
+                              height: 9.r,
                               decoration: const BoxDecoration(
                                 color: Color(0xFFFF5252),
                                 shape: BoxShape.circle,
@@ -118,12 +119,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 14.h),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Image.asset(avatarAsset, height: 78),
-                      const SizedBox(width: 14),
+                      Image.asset(avatarAsset, height: 88.h),
+                      SizedBox(width: 16.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,19 +133,19 @@ class _HomeScreenState extends State<HomeScreen> {
                               welcomeTitle,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: ColorsManager.navy,
-                                fontSize: 28,
+                                fontSize: 30.sp,
                                 fontWeight: FontWeight.w900,
                                 height: 1.1,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            const Text(
+                            SizedBox(height: 6.h),
+                            Text(
                               StringsManager.welcomeQuote,
                               style: TextStyle(
                                 color: ColorsManager.sky,
-                                fontSize: 13,
+                                fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
                                 height: 1.25,
                               ),
@@ -157,47 +158,48 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 16.h),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Search Bar
+
                   TextField(
+                    style: TextStyle(fontSize: 15.sp, color: ColorsManager.navy),
                     decoration: InputDecoration(
                       hintText: StringsManager.search,
-                      prefixIcon: const Icon(Icons.search, color: ColorsManager.muted),
+                      hintStyle: TextStyle(fontSize: 14.sp, color: ColorsManager.sky),
+                      prefixIcon: Icon(Icons.search, color: ColorsManager.navy, size: 22.r),
                       filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      fillColor: ColorsManager.figmaIceBlue,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12.h),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: ColorsManager.sky, width: 1.2),
+                        borderRadius: BorderRadius.circular(24.r),
+                        borderSide: const BorderSide(color: ColorsManager.figmaSkySurface, width: 1.2),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                         borderSide: const BorderSide(color: ColorsManager.blue, width: 1.6),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 18.h),
 
-                  // 2x2 Grid of Feature Cards
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 14,
-                    childAspectRatio: 1.15,
+                    crossAxisSpacing: 16.w,
+                    mainAxisSpacing: 16.h,
+                    childAspectRatio: 1.12,
                     children: [
                       _buildCategoryCard(
                         title: StringsManager.childProfile,
                         subtitle: StringsManager.trackCondition,
                         image: avatarAsset,
-                        bgColor: const Color(0xFFE5F3FC),
+                        bgColor: ColorsManager.figmaIceBlue,
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
                         onTap: _openChildProfile,
@@ -216,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: StringsManager.games,
                         subtitle: StringsManager.interactiveGames,
                         image: AssetsManager.games,
-                        bgColor: const Color(0xFFFFF9E6),
+                        bgColor: ColorsManager.figmaWarmCream,
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
                         onTap: () {},
@@ -225,33 +227,32 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: StringsManager.childAssessment,
                         subtitle: StringsManager.assessSkills,
                         image: AssetsManager.childAssessment,
-                        bgColor: const Color(0xFFE8F6F2),
+                        bgColor: ColorsManager.figmaMintSurface,
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
                         onTap: () {},
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: 20.h),
 
-                  // Banner Card
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECEFFC),
-                      borderRadius: BorderRadius.circular(20),
+                      color: ColorsManager.figmaReviewSurface,
+                      borderRadius: BorderRadius.circular(22.r),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
                     child: Row(
                       children: [
-                        Image.asset(AssetsManager.everyWord, height: 85),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        Image.asset(AssetsManager.everyWord, height: 94.h),
+                        SizedBox(width: 14.w),
+                        Expanded(
                           child: Text(
                             StringsManager.everyWordBanner,
                             style: TextStyle(
                               color: ColorsManager.navy,
                               fontWeight: FontWeight.w700,
-                              fontSize: 12,
+                              fontSize: 13.sp,
                               height: 1.25,
                             ),
                           ),
@@ -259,9 +260,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 22.h),
 
-                  // Quick Action Icons Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -271,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _buildQuickAction(Icons.headset_mic_rounded, StringsManager.contactUs),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 14.h),
                 ],
               ),
             ),
@@ -295,34 +295,36 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22.r),
         ),
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(14.r),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 22,
+              radius: 26.r,
               backgroundColor: Colors.white,
               backgroundImage: AssetImage(image),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 10.h),
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: textColor,
                 fontWeight: FontWeight.w800,
-                fontSize: 13,
+                fontSize: 15.sp,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 3.h),
             Text(
               subtitle,
               textAlign: TextAlign.center,
               maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: subTextColor,
-                fontSize: 9.5,
+                fontSize: 11.sp,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -336,19 +338,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
-            color: ColorsManager.paleBlue,
-            borderRadius: BorderRadius.circular(12),
+            color: ColorsManager.figmaIceBlue,
+            borderRadius: BorderRadius.circular(13.r),
           ),
-          child: Icon(icon, color: ColorsManager.blue, size: 22),
+          child: Icon(icon, color: ColorsManager.blue, size: 24.r),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 6.h),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: ColorsManager.navy,
-            fontSize: 10,
+            fontSize: 11.sp,
             fontWeight: FontWeight.w600,
           ),
         ),

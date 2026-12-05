@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
@@ -49,6 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final result = await LoginService.login(
         email: _emailController.text,
         password: _passwordController.text,
+        rememberMe: _remember,
       );
 
       if (!mounted) return;
@@ -56,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _isLoading = false;
       });
 
-      if (result.statusCode == 200) {
+      if (result.isSuccess) {
         final parentId = result.parentId;
         final children = parentId != null
             ? await KidsProfileService.getChildrenByParent(parentId)
@@ -93,17 +95,17 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 18.h),
           child: Form(
             key: _formKey,
             child: Column(
               children: [
-                const SizedBox(height: 10),
+                SizedBox(height: 12.h),
                 const AuthHeaderWidget(
                   title: StringsManager.welcomeBack,
                   subtitle: StringsManager.loginSubtitle,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 22.h),
                 CustomTextField(
                   controller: _emailController,
                   validator: Validations.validateEmail,
@@ -111,10 +113,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: Icons.mail_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 CustomTextField(
                   controller: _passwordController,
-                  validator: Validations.validatePassword,
                   hint: StringsManager.passwordHint,
                   icon: Icons.lock_outline_rounded,
                   obscureText: _obscure,
@@ -124,16 +125,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       _obscure
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      size: 19,
+                      size: 21.r,
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 6.h),
                 Row(
                   children: [
                     SizedBox(
-                      width: 25,
-                      height: 30,
+                      width: 28.w,
+                      height: 32.h,
                       child: Checkbox(
                         value: _remember,
                         activeColor: ColorsManager.blue,
@@ -142,8 +143,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             setState(() => _remember = value ?? false),
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    const Text(StringsManager.rememberMe, style: TextStyle(fontSize: 12)),
+                    SizedBox(width: 6.w),
+                    Text(StringsManager.rememberMe, style: TextStyle(fontSize: 13.sp)),
                     const Spacer(),
                     TextButton(
                       onPressed: () => Navigator.pushNamed(context, Routes.forgotPasswordRoute),
@@ -152,36 +153,36 @@ class _LoginScreenState extends State<LoginScreen> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
+                      child: Text(
                         StringsManager.forgotPassword,
-                        style: TextStyle(color: ColorsManager.blue, fontSize: 12),
+                        style: TextStyle(color: ColorsManager.blue, fontSize: 13.sp),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 20.h),
                 _isLoading
                     ? const Center(
                         child: CircularProgressIndicator(color: ColorsManager.blue),
                       )
                     : CustomPrimaryButton(label: StringsManager.signIn, onPressed: signIn),
-                const SizedBox(height: 10),
+                SizedBox(height: 12.h),
                 const AuthOrDivider(),
-                const SizedBox(height: 10),
+                SizedBox(height: 12.h),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       StringsManager.dontHaveAccount,
-                      style: TextStyle(color: ColorsManager.muted, fontSize: 12),
+                      style: TextStyle(color: ColorsManager.muted, fontSize: 13.sp),
                     ),
                     TextButton(
                       onPressed: () => Navigator.pushReplacementNamed(context, Routes.registerRoute),
-                      child: const Text(
+                      child: Text(
                         StringsManager.signUp,
                         style: TextStyle(
                           color: ColorsManager.blue,
-                          fontSize: 12,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

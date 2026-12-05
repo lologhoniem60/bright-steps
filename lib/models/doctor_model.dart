@@ -39,6 +39,7 @@ class DoctorModel {
   final List<String> specialties;
   final String governorate;
   final String clinicAddress;
+  final String mapUrl;
   final String phone;
   final String about;
   final double rating;
@@ -54,6 +55,7 @@ class DoctorModel {
     required this.specialties,
     required this.governorate,
     required this.clinicAddress,
+    this.mapUrl = 'https://maps.app.goo.gl/Wqg8meRTjKCaEf6Z8?g_st=ac',
     required this.phone,
     required this.about,
     required this.rating,
@@ -69,6 +71,7 @@ class DoctorModel {
     'Speech Therapist',
     'Behavioral Specialist',
     'Pediatrician',
+    'Dermatologist',
   ];
 
   static const List<String> governorates = [
@@ -251,6 +254,134 @@ class DoctorModel {
           shortDay: 'Mon',
           shortDate: '28/10',
           fullDateLabel: 'Monday, 28 October 2026',
+          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
+        ),
+      ],
+    ),
+    DoctorModel(
+      id: 4,
+      name: 'Dr. Omar Khaled',
+      primarySpecialty: 'Pediatrician',
+      specialties: [
+        'Pediatrician',
+        'Family Medicine',
+        'Child Health & Development',
+      ],
+      governorate: 'Cairo',
+      clinicAddress: 'Dr. Omar Khaled Clinic, Maadi, Cairo, Egypt',
+      phone: '+20 103 456 7890',
+      about:
+          'Dr. Omar Khaled is a dedicated pediatrician with over 10 years of experience in child health and development. He is committed to provide the best care for your child.',
+      rating: 4.7,
+      reviewsCount: 186,
+      avatarAsset: AssetsManager.doctorOmar,
+      reviews: [
+        DoctorReviewModel(
+          reviewerName: 'Amira Hassan',
+          reviewerAvatar: AssetsManager.reviewerAmira,
+          date: 'August 23, 2026',
+          rating: 5.0,
+          comment: 'Excellent experience with Dr. Omar, very patient and caring.',
+          likesCount: 81,
+        ),
+        DoctorReviewModel(
+          reviewerName: 'Duaa Mohamed',
+          reviewerAvatar: AssetsManager.reviewerDuaa,
+          date: 'August 22, 2026',
+          rating: 5.0,
+          comment: 'Very thorough checkup and clear advice for parents.',
+          likesCount: 40,
+        ),
+        DoctorReviewModel(
+          reviewerName: 'Heba Ahmed',
+          reviewerAvatar: AssetsManager.reviewerHeba,
+          date: 'August 21, 2026',
+          rating: 4.5,
+          comment: 'My child felt comfortable right away with Dr. Omar.',
+          likesCount: 15,
+        ),
+      ],
+      availableDays: [
+        AppointmentDayModel(
+          shortDay: 'Sat',
+          shortDate: '21/8',
+          fullDateLabel: 'Saturday, 21 August 2026',
+          slots: ['9:00 AM', '10:30 AM', '12:00 PM'],
+        ),
+        AppointmentDayModel(
+          shortDay: 'Sun',
+          shortDate: '22/8',
+          fullDateLabel: 'Sunday, 22 August 2026',
+          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
+        ),
+        AppointmentDayModel(
+          shortDay: 'Mon',
+          shortDate: '23/8',
+          fullDateLabel: 'Monday, 23 August 2026',
+          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
+        ),
+      ],
+    ),
+    DoctorModel(
+      id: 5,
+      name: 'Dr. Adam Nour',
+      primarySpecialty: 'Dermatologist',
+      specialties: [
+        'Dermatologist',
+        'Skin Care',
+        'Laser Treatments',
+      ],
+      governorate: 'Giza',
+      clinicAddress: 'Dr. Adam Nour Clinic, Dokki, Giza, Egypt',
+      phone: '+20 104 567 8901',
+      about:
+          'Dr. Adam Nour is a dedicated dermatologist with over 12 years of experience in skincare and laser treatments. He is committed to providing the best care for your skin.',
+      rating: 4.6,
+      reviewsCount: 86,
+      avatarAsset: AssetsManager.doctorAdam,
+      reviews: [
+        DoctorReviewModel(
+          reviewerName: 'Amira Hassan',
+          reviewerAvatar: AssetsManager.reviewerAmira,
+          date: 'July 23, 2026',
+          rating: 5.0,
+          comment: 'Dr. Adam is super knowledgeable and gentle with children.',
+          likesCount: 60,
+        ),
+        DoctorReviewModel(
+          reviewerName: 'Duaa Mohamed',
+          reviewerAvatar: AssetsManager.reviewerDuaa,
+          date: 'July 22, 2026',
+          rating: 4.5,
+          comment: 'Great diagnosis and fast improvement after the first visit.',
+          likesCount: 28,
+        ),
+        DoctorReviewModel(
+          reviewerName: 'Heba Ahmed',
+          reviewerAvatar: AssetsManager.reviewerHeba,
+          date: 'July 21, 2026',
+          rating: 5.0,
+          comment: 'Very professional clinic and friendly staff.',
+          likesCount: 20,
+        ),
+      ],
+      availableDays: [
+        AppointmentDayModel(
+          shortDay: 'Sat',
+          shortDate: '21/7',
+          fullDateLabel: 'Saturday, 21 July 2026',
+          slots: ['9:00 AM', '10:30 AM', '12:00 PM'],
+        ),
+        AppointmentDayModel(
+          shortDay: 'Sun',
+          shortDate: '22/7',
+          fullDateLabel: 'Sunday, 22 July 2026',
+          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
+        ),
+        AppointmentDayModel(
+          shortDay: 'Mon',
+          shortDate: '23/7',
+          fullDateLabel: 'Monday, 23 July 2026',
           slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
         ),
       ],

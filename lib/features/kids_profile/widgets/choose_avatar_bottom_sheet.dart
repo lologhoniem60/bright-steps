@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -41,49 +42,49 @@ class _ChooseAvatarBottomSheetState extends State<ChooseAvatarBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFFE6F3FB),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: ColorsManager.figmaIceBlue,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: EdgeInsets.fromLTRB(22.w, 18.h, 22.w, 26.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 44,
-            height: 4,
+            width: 48.w,
+            height: 4.h,
             decoration: BoxDecoration(
               color: ColorsManager.muted.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(2.r),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 14.h),
           Row(
             children: [
               const Expanded(child: Divider(color: ColorsManager.sky, thickness: 1)),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
                 child: Text(
                   StringsManager.chooseAccountPicture,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ColorsManager.navy,
                     fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                    fontSize: 16.sp,
                   ),
                 ),
               ),
               const Expanded(child: Divider(color: ColorsManager.sky, thickness: 1)),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 22.h),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _avatars.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+              crossAxisSpacing: 18.w,
+              mainAxisSpacing: 18.h,
             ),
             itemBuilder: (context, index) {
               final avatar = _avatars[index];
@@ -105,19 +106,19 @@ class _ChooseAvatarBottomSheetState extends State<ChooseAvatarBottomSheet> {
                             : null,
                       ),
                       child: CircleAvatar(
-                        radius: 46,
+                        radius: 50.r,
                         backgroundColor: Colors.white,
                         backgroundImage: AssetImage(avatar),
                       ),
                     ),
                     if (isSelected)
-                      const Positioned(
-                        top: 2,
-                        right: 2,
+                      Positioned(
+                        top: 2.h,
+                        right: 2.w,
                         child: Icon(
                           Icons.check_rounded,
                           color: ColorsManager.ink,
-                          size: 20,
+                          size: 22.r,
                         ),
                       ),
                   ],
@@ -125,10 +126,10 @@ class _ChooseAvatarBottomSheetState extends State<ChooseAvatarBottomSheet> {
               );
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 26.h),
           SizedBox(
             width: double.infinity,
-            height: 48,
+            height: 52.h,
             child: FilledButton(
               onPressed: () {
                 Navigator.pop(context);
@@ -138,15 +139,15 @@ class _ChooseAvatarBottomSheetState extends State<ChooseAvatarBottomSheet> {
                 backgroundColor: ColorsManager.navy,
                 shape: const StadiumBorder(),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     StringsManager.continueText,
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17.sp),
                   ),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, size: 18),
+                  SizedBox(width: 8.w),
+                  Icon(Icons.arrow_forward_rounded, size: 20.r),
                 ],
               ),
             ),
