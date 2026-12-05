@@ -60,7 +60,7 @@ class AppException implements Exception {
       case 401:
         return UnauthorizedException(
           message: serverMessage ??
-              'Invalid email or password. Please check your credentials.',
+              'Session expired or unauthorized. Please sign in again.',
           statusCode: statusCode,
         );
       case 403:
@@ -100,8 +100,6 @@ class AppException implements Exception {
     }
   }
 
-  /// Extracts a clean user-facing message from `.NET` API error payloads
-  /// (custom `{ message }`, ProblemDetails `{ title, errors }`, or plain string).
   static String? extractServerMessage(dynamic data) {
     if (data is Map<String, dynamic>) {
       final message = data['message'];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -71,7 +72,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       backgroundColor: ColorsManager.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 18.h),
           child: Form(
             key: _formKey,
             child: Column(
@@ -81,41 +82,41 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.arrow_back, color: ColorsManager.ink),
+                      icon: Icon(Icons.arrow_back, color: ColorsManager.ink, size: 24.r),
                       onPressed: () => Navigator.maybePop(context),
                     ),
-                    Image.asset(AssetsManager.appLogo, height: 44),
-                    const SizedBox(width: 44),
+                    Image.asset(AssetsManager.appLogo, height: 50.h),
+                    SizedBox(width: 48.w),
                   ],
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 18.h),
+                Text(
                   StringsManager.forgotPasswordTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: ColorsManager.navy,
-                    fontSize: 26,
+                    fontSize: 28.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 26.h),
                 Image.asset(
                   AssetsManager.forgetPassword,
-                  height: 190,
+                  height: 210.h,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 24),
-                const Text(
+                SizedBox(height: 26.h),
+                Text(
                   StringsManager.forgotPasswordSubtitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: ColorsManager.sky,
-                    fontSize: 14,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 26.h),
                 CustomTextField(
                   controller: _emailController,
                   validator: Validations.validateEmail,
@@ -123,7 +124,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   icon: Icons.mail_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                 ),
-                const SizedBox(height: 28),
+                SizedBox(height: 30.h),
                 _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : CustomPrimaryButton(
@@ -131,15 +132,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         onPressed: _sendCode,
                         arrow: true,
                       ),
-                const SizedBox(height: 16),
+                SizedBox(height: 18.h),
                 TextButton(
                   onPressed: () => Navigator.pushReplacementNamed(context, Routes.loginRoute),
-                  child: const Text(
+                  child: Text(
                     StringsManager.backToSignIn,
                     style: TextStyle(
                       color: ColorsManager.blue,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14,
+                      fontSize: 15.sp,
                     ),
                   ),
                 ),

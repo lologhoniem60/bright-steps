@@ -24,8 +24,28 @@ class ChildModel {
       gender: json['gender'] as String?,
       birthDate: json['birthDate'] as String?,
       conditionType: json['conditionType'] as String?,
-      avatarId: json['avatarId'] as String?,
+      avatarId: json['avatarId']?.toString(),
       parentId: (json['parentId'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  ChildModel copyWith({
+    int? childId,
+    String? name,
+    String? gender,
+    String? birthDate,
+    String? conditionType,
+    String? avatarId,
+    int? parentId,
+  }) {
+    return ChildModel(
+      childId: childId ?? this.childId,
+      name: name ?? this.name,
+      gender: gender ?? this.gender,
+      birthDate: birthDate ?? this.birthDate,
+      conditionType: conditionType ?? this.conditionType,
+      avatarId: avatarId ?? this.avatarId,
+      parentId: parentId ?? this.parentId,
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../resources/colors_manager.dart';
 
@@ -7,7 +8,7 @@ class CustomPrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.height = 50,
+    this.height = 54,
     this.arrow = false,
   });
 
@@ -19,21 +20,21 @@ class CustomPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    height: height,
+    height: height.h,
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: ColorsManager.blue,
         shape: const StadiumBorder(),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label),
           if (arrow) ...[
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_rounded, size: 16),
+            SizedBox(width: 8.w),
+            Icon(Icons.arrow_forward_rounded, size: 18.r),
           ],
         ],
       ),

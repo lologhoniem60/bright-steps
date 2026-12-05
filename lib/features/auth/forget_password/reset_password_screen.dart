@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -82,38 +83,38 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       backgroundColor: ColorsManager.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 22.h),
           child: Form(
             key: _formKey,
             child: Column(
               children: [
-                const SizedBox(height: 20),
+                SizedBox(height: 22.h),
                 Image.asset(
                   AssetsManager.createNewPassword,
-                  height: 160,
+                  height: 180.h,
                   fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 28),
-                const Text(
+                SizedBox(height: 30.h),
+                Text(
                   StringsManager.createNewPasswordTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: ColorsManager.navy,
-                    fontSize: 24,
+                    fontSize: 27.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 6),
-                const Text(
+                SizedBox(height: 8.h),
+                Text(
                   StringsManager.createNewPasswordSubtitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: ColorsManager.sky,
-                    fontSize: 14,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 28),
+                SizedBox(height: 30.h),
                 CustomTextField(
                   controller: _passwordController,
                   validator: Validations.validatePassword,
@@ -126,11 +127,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       _obscureNew
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      size: 19,
+                      size: 21.r,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 16.h),
                 CustomTextField(
                   controller: _confirmPasswordController,
                   validator: (val) => Validations.validatePasswordConfirmation(
@@ -147,11 +148,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       _obscureConfirm
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      size: 19,
+                      size: 21.r,
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: 36.h),
                 _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : CustomPrimaryButton(

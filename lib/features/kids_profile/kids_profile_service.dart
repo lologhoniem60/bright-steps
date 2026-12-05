@@ -2,6 +2,7 @@ import '../../core/api/api_manager.dart';
 import '../../core/api/end_points.dart';
 import '../../core/errors/app_exceptions.dart';
 import '../../core/prefs_manager/prefs_manager.dart';
+import '../../core/resources/assets_manager.dart';
 import '../../models/child_model.dart';
 
 class ChildActionResult {
@@ -43,10 +44,27 @@ abstract final class KidsProfileService {
         query: {'parentId': parentId},
       );
 
-      if (response.data is List) {
-        final children = (response.data as List)
+      final rawList = response.data is List
+          ? response.data as List
+          : (response.data is Map<String, dynamic> &&
+                  response.data['data'] is List
+              ? response.data['data'] as List
+              : null);
+
+      if (rawList != null) {
+        final children = rawList
             .whereType<Map<String, dynamic>>()
             .map(ChildModel.fromJson)
+            .where((c) => c.parentId == parentId)
+            .map((c) {
+              if (c.avatarId == null || c.avatarId!.isEmpty) {
+                final savedAvatar = PrefsManager.getChildAvatarById(c.childId);
+                if (savedAvatar != null) {
+                  return c.copyWith(avatarId: savedAvatar);
+                }
+              }
+              return c;
+            })
             .toList();
 
         if (children.isNotEmpty) {
@@ -90,14 +108,26 @@ abstract final class KidsProfileService {
           'gender': gender,
           'birthDate': formatApiDate(birthDate),
           'conditionType': conditionType,
-          'avatarId': avatarId,
+          'avatarId': AssetsManager.avatarIntFromId(avatarId),
           'parentId': parentId,
         },
       );
 
-      if (response.data is Map<String, dynamic>) {
-        final child = ChildModel.fromJson(response.data as Map<String, dynamic>);
-        await _cacheChild(child);
+      final map = response.data is Map<String, dynamic>
+          ? (response.data['data'] is Map<String, dynamic>
+              ? response.data['data'] as Map<String, dynamic>
+              : response.data as Map<String, dynamic>)
+          : null;
+
+      if (map != null) {
+        var child = ChildModel.fromJson(map);
+        if (child.avatarId == null || child.avatarId!.isEmpty) {
+          child = child.copyWith(avatarId: avatarId);
+        }
+        await PrefsManager.saveChildAvatarById(child.childId, avatarId);
+        if (PrefsManager.getChildId() == null) {
+          await _cacheChild(child);
+        }
         return ChildActionResult(child: child);
       }
 
@@ -122,18 +152,32 @@ abstract final class KidsProfileService {
       final response = await ApiManager.putData(
         url: '${EndPoints.children}/$childId',
         data: {
+          'childId': childId,
           'name': name.trim(),
           'gender': gender,
           'birthDate': formatApiDate(birthDate),
           'conditionType': conditionType,
-          'avatarId': avatarId,
+          'avatarId': AssetsManager.avatarIntFromId(avatarId),
           'parentId': parentId,
         },
       );
 
-      if (response.data is Map<String, dynamic>) {
-        final child = ChildModel.fromJson(response.data as Map<String, dynamic>);
-        await _cacheChild(child);
+      final map = response.data is Map<String, dynamic>
+          ? (response.data['data'] is Map<String, dynamic>
+              ? response.data['data'] as Map<String, dynamic>
+              : response.data as Map<String, dynamic>)
+          : null;
+
+      if (map != null) {
+        var child = ChildModel.fromJson(map);
+        if (child.avatarId == null || child.avatarId!.isEmpty) {
+          child = child.copyWith(avatarId: avatarId);
+        }
+        await PrefsManager.saveChildAvatarById(child.childId, avatarId);
+        if (PrefsManager.getChildId() == null ||
+            PrefsManager.getChildId() == child.childId) {
+          await _cacheChild(child);
+        }
         return ChildActionResult(child: child);
       }
 
@@ -146,7 +190,11 @@ abstract final class KidsProfileService {
         avatarId: avatarId,
         parentId: parentId,
       );
-      await _cacheChild(fallback);
+      await PrefsManager.saveChildAvatarById(fallback.childId, avatarId);
+      if (PrefsManager.getChildId() == null ||
+          PrefsManager.getChildId() == fallback.childId) {
+        await _cacheChild(fallback);
+      }
       return ChildActionResult(child: fallback);
     } catch (e) {
       return ChildActionResult(errorMessage: AppException.fromError(e).message);

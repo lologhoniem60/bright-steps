@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
@@ -21,72 +22,71 @@ class AppointmentBookedScreen extends StatelessWidget {
         AssetsManager.assetFromAvatarId(PrefsManager.getChildAvatarId());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD6EAF8),
+      backgroundColor: ColorsManager.figmaSkySurface,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 28.h),
           child: Column(
             children: [
-              const SizedBox(height: 16),
-              // Calendar + Checkmark Illustration
+              SizedBox(height: 20.h),
+
               SizedBox(
-                height: 130,
-                width: 140,
+                height: 154.h,
+                width: 164.w,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Image.asset(
                       AssetsManager.appointmentBookedCalendar,
-                      height: 110,
+                      height: 132.h,
                       fit: BoxFit.contain,
                     ),
                     Positioned(
-                      right: 6,
-                      bottom: 4,
+                      right: 6.w,
+                      bottom: 4.h,
                       child: Image.asset(
                         AssetsManager.appointmentBookedCheck,
-                        height: 54,
+                        height: 66.h,
                         fit: BoxFit.contain,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
-              const Text(
+              SizedBox(height: 20.h),
+              Text(
                 StringsManager.appointmentBookedTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: ColorsManager.navy,
-                  fontSize: 26,
+                  color: ColorsManager.figmaNavy,
+                  fontSize: 32.sp,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 10.h),
+              Text(
                 StringsManager.appointmentBookedSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: ColorsManager.sky,
-                  fontSize: 14,
+                  color: ColorsManager.figmaTeal,
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.w600,
                   height: 1.3,
                 ),
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: 32.h),
 
-              // Summary Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(20.r),
                 decoration: BoxDecoration(
                   color: ColorsManager.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: const [
+                  borderRadius: BorderRadius.circular(31.r),
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x18000000),
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
+                      color: ColorsManager.figmaShadow,
+                      blurRadius: 14.r,
+                      offset: Offset(0, 4.h),
                     ),
                   ],
                 ),
@@ -94,53 +94,55 @@ class AppointmentBookedScreen extends StatelessWidget {
                   children: [
                     _buildSummaryRow(
                       leading: CircleAvatar(
-                        radius: 22,
-                        backgroundColor: ColorsManager.paleBlue,
+                        radius: 26.r,
+                        backgroundColor: ColorsManager.figmaIceBlue,
                         backgroundImage: AssetImage(childAvatar),
                       ),
                       label: StringsManager.childLabel,
                       value: childName,
                     ),
-                    const Divider(height: 24),
+                    Divider(height: 26.h),
                     _buildSummaryRow(
                       leading: CircleAvatar(
-                        radius: 22,
-                        backgroundColor: ColorsManager.paleBlue,
+                        radius: 26.r,
+                        backgroundColor: ColorsManager.figmaIceBlue,
                         backgroundImage: AssetImage(booking.doctor.avatarAsset),
                       ),
                       label: StringsManager.doctorLabel,
                       value: booking.doctor.name,
                       subtitle: booking.doctor.clinicAddress,
                     ),
-                    const Divider(height: 24),
+                    Divider(height: 26.h),
                     _buildSummaryRow(
                       leading: Container(
-                        width: 44,
-                        height: 44,
+                        width: 50.r,
+                        height: 50.r,
                         decoration: BoxDecoration(
-                          color: ColorsManager.paleBlue,
-                          borderRadius: BorderRadius.circular(12),
+                          color: ColorsManager.figmaIceBlue,
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.calendar_month_rounded,
-                          color: ColorsManager.blue,
+                          color: ColorsManager.figmaBlue,
+                          size: 26.r,
                         ),
                       ),
                       label: StringsManager.dateLabel,
                       value: booking.dateLabel,
                     ),
-                    const Divider(height: 24),
+                    Divider(height: 26.h),
                     _buildSummaryRow(
                       leading: Container(
-                        width: 44,
-                        height: 44,
+                        width: 50.r,
+                        height: 50.r,
                         decoration: BoxDecoration(
-                          color: ColorsManager.paleBlue,
-                          borderRadius: BorderRadius.circular(12),
+                          color: ColorsManager.figmaIceBlue,
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.access_time_rounded,
-                          color: ColorsManager.cyan,
+                          color: ColorsManager.figmaCyan,
+                          size: 26.r,
                         ),
                       ),
                       label: StringsManager.timeLabel,
@@ -149,12 +151,11 @@ class AppointmentBookedScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: 32.h),
 
-              // Done Button
               SizedBox(
-                width: 180,
-                height: 46,
+                width: 204.w,
+                height: 52.h,
                 child: FilledButton(
                   onPressed: () {
                     Navigator.pushNamedAndRemoveUntil(
@@ -164,15 +165,15 @@ class AppointmentBookedScreen extends StatelessWidget {
                     );
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: ColorsManager.blue,
+                    backgroundColor: ColorsManager.figmaBlue,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     StringsManager.done,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -195,37 +196,37 @@ class AppointmentBookedScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         leading,
-        const SizedBox(width: 14),
+        SizedBox(width: 16.w),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: ColorsManager.muted,
-                  fontSize: 12,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 3.h),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   color: ColorsManager.navy,
-                  fontSize: 15,
+                  fontSize: 17.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: 2),
+                SizedBox(height: 3.h),
                 Text(
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ColorsManager.sky,
-                    fontSize: 11,
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

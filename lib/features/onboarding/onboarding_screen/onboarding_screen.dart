@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/colors_manager.dart';
@@ -35,21 +36,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
-    final panelHeight = (height * .285).clamp(205.0, 260.0);
+    final panelHeight = (height * .285).clamp(205.h, 270.h);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             SizedBox(
-              height: 42,
+              height: 46.h,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _finish,
-                  child: const Text(
+                  child: Text(
                     'Skip',
-                    style: TextStyle(color: ColorsManager.blue, fontSize: 14),
+                    style: TextStyle(color: ColorsManager.blue, fontSize: 16.sp),
                   ),
                 ),
               ),

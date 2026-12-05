@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:pinput/pinput.dart';
 
 import '../../../core/resources/assets_manager.dart';
@@ -95,22 +96,22 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 46,
-      height: 52,
-      textStyle: const TextStyle(
-        fontSize: 20,
+      width: 54.w,
+      height: 58.h,
+      textStyle: TextStyle(
+        fontSize: 22.sp,
         fontWeight: FontWeight.w700,
         color: ColorsManager.navy,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10.r),
         border: Border.all(color: ColorsManager.sky, width: 1.5),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 4,
-            offset: Offset(0, 2),
+            color: ColorsManager.figmaShadow,
+            blurRadius: 4.r,
+            offset: Offset(0, 2.h),
           ),
         ],
       ),
@@ -135,17 +136,21 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.arrow_back_rounded, color: ColorsManager.blue),
-                  label: const Text(
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    color: ColorsManager.blue,
+                    size: 22.r,
+                  ),
+                  label: Text(
                     StringsManager.back,
                     style: TextStyle(
                       color: ColorsManager.blue,
-                      fontSize: 18,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -154,27 +159,27 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: EdgeInsets.symmetric(horizontal: 26.w),
                 child: Column(
                   children: [
-                    const SizedBox(height: 8),
+                    SizedBox(height: 10.h),
                     Image.asset(
                       AssetsManager.verifyCode,
-                      height: 180,
+                      height: 200.h,
                       fit: BoxFit.contain,
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
+                    SizedBox(height: 22.h),
+                    Text(
                       StringsManager.otpSubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: ColorsManager.navy,
-                        fontSize: 18,
+                        fontSize: 20.sp,
                         fontWeight: FontWeight.w800,
                         height: 1.25,
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    SizedBox(height: 30.h),
                     Pinput(
                       length: 6,
                       controller: _pinController,
@@ -184,18 +189,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       submittedPinTheme: submittedPinTheme,
                       onCompleted: (pin) => _verify(),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 22.h),
                   ],
                 ),
               ),
             ),
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Color(0xFFCBE5F6),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              decoration: BoxDecoration(
+                color: ColorsManager.figmaSkySurface,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
               ),
-              padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+              padding: EdgeInsets.fromLTRB(28.w, 26.h, 28.w, 22.h),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -206,15 +211,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           onPressed: _verify,
                           arrow: true,
                         ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextButton(
                     onPressed: _isLoading ? null : _resendCode,
-                    child: const Text(
+                    child: Text(
                       StringsManager.resendCode,
                       style: TextStyle(
                         color: ColorsManager.navy,
                         fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 15.sp,
                       ),
                     ),
                   ),

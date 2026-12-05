@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import 'curved_panel_clipper.dart';
@@ -29,13 +30,13 @@ class OnboardingBottomPanel extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFE8F5FC), Color(0xFFF3FAFD)],
+              colors: [ColorsManager.figmaIceBlue, ColorsManager.figmaMintSurface],
             ),
             border: Border(
-              top: BorderSide(color: Color(0xFFBCCBD0), width: 1.2),
+              top: BorderSide(color: ColorsManager.figmaSkySurface, width: 1.2),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(28, 34, 28, 28),
+          padding: EdgeInsets.fromLTRB(28.w, 36.h, 28.w, 30.h),
           child: Column(
             children: [
               Row(
@@ -44,9 +45,9 @@ class OnboardingBottomPanel extends StatelessWidget {
                   final active = index == pageIndex;
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 10 : 8,
-                    height: active ? 10 : 8,
+                    margin: EdgeInsets.symmetric(horizontal: 5.w),
+                    width: active ? 12.r : 9.r,
+                    height: active ? 12.r : 9.r,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: active ? ColorsManager.navy : ColorsManager.sky,
@@ -56,15 +57,15 @@ class OnboardingBottomPanel extends StatelessWidget {
               ),
               const Spacer(),
               SizedBox(
-                width: 244,
-                height: 50,
+                width: 270.w,
+                height: 54.h,
                 child: FilledButton(
                   onPressed: onNext,
                   style: FilledButton.styleFrom(
                     backgroundColor: ColorsManager.navy,
                     shape: const StadiumBorder(),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
+                    textStyle: TextStyle(
+                      fontSize: 17.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -75,8 +76,8 @@ class OnboardingBottomPanel extends StatelessWidget {
                         pageIndex == pageCount - 1 ? 'Get Started' : 'Next',
                       ),
                       if (pageIndex == pageCount - 1) ...[
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, size: 17),
+                        SizedBox(width: 8.w),
+                        Icon(Icons.arrow_forward_rounded, size: 19.r),
                       ],
                     ],
                   ),

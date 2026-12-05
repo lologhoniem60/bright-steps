@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../core/resources/colors_manager.dart';
 import '../../core/resources/strings_manager.dart';
@@ -38,6 +39,9 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: ColorsManager.blue,
         unselectedItemColor: ColorsManager.muted,
+        iconSize: 24.r,
+        selectedFontSize: 12.sp,
+        unselectedFontSize: 12.sp,
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),

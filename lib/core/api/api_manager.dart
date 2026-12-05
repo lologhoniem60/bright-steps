@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../prefs_manager/prefs_manager.dart';
 import 'end_points.dart';
 
 class ApiManager {
@@ -20,21 +21,29 @@ class ApiManager {
     );
   }
 
+  static Options _buildOptions(String? token) {
+    final effectiveToken = token ?? PrefsManager.getToken();
+    return Options(
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        if (effectiveToken != null && effectiveToken.isNotEmpty)
+          'Authorization': 'Bearer $effectiveToken',
+      },
+    );
+  }
+
   static Future<Response> postData({
     required String url,
     Map<String, dynamic>? data,
     Map<String, dynamic>? query,
     String? token,
   }) async {
-    dio.options.headers = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
     return await dio.post(
       url,
       data: data,
       queryParameters: query,
+      options: _buildOptions(token),
     );
   }
 
@@ -46,13 +55,7 @@ class ApiManager {
     return await dio.get(
       url,
       queryParameters: query,
-      options: Options(
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        },
-      ),
+      options: _buildOptions(token),
     );
   }
 
@@ -66,13 +69,7 @@ class ApiManager {
       url,
       data: data,
       queryParameters: query,
-      options: Options(
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        },
-      ),
+      options: _buildOptions(token),
     );
   }
 
@@ -84,13 +81,7 @@ class ApiManager {
     return await dio.delete(
       url,
       queryParameters: query,
-      options: Options(
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        },
-      ),
+      options: _buildOptions(token),
     );
   }
 }

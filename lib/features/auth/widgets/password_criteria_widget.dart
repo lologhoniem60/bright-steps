@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/validations/password_criteria_validations.dart';
@@ -20,22 +21,22 @@ class PasswordCriteriaWidget extends StatelessWidget {
           'At least 8 characters',
           PasswordCriteriaValidations.hasMinLength(password),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 5.h),
         _buildCriterion(
           'At least one uppercase letter',
           PasswordCriteriaValidations.hasUppercase(password),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 5.h),
         _buildCriterion(
           'At least one lowercase letter',
           PasswordCriteriaValidations.hasLowercase(password),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 5.h),
         _buildCriterion(
           'At least one number',
           PasswordCriteriaValidations.hasNumber(password),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 5.h),
         _buildCriterion(
           'At least one special character (!@#\$&*~)',
           PasswordCriteriaValidations.hasSpecialCharacter(password),
@@ -49,14 +50,14 @@ class PasswordCriteriaWidget extends StatelessWidget {
       children: [
         Icon(
           met ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-          size: 16,
+          size: 18.r,
           color: met ? Colors.green : ColorsManager.muted,
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8.w),
         Text(
           text,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 13.sp,
             color: met ? ColorsManager.ink : ColorsManager.muted,
             fontWeight: met ? FontWeight.w600 : FontWeight.normal,
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
@@ -40,48 +41,55 @@ class _AvailableAppointmentsScreenState
       body: SafeArea(
         child: Column(
           children: [
-            // Top Header
+
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F4FC),
+              decoration: BoxDecoration(
+                color: ColorsManager.figmaIceBlue,
                 borderRadius:
-                    BorderRadius.vertical(bottom: Radius.circular(26)),
+                    BorderRadius.vertical(bottom: Radius.circular(24.r)),
               ),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+              padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 20.h),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: ColorsManager.navy,
-                      size: 20,
+                  InkWell(
+                    onTap: () => Navigator.maybePop(context),
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: Container(
+                      width: 36.r,
+                      height: 36.r,
+                      decoration: const BoxDecoration(
+                        color: ColorsManager.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: ColorsManager.figmaNavy,
+                        size: 18.r,
+                      ),
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
                   ),
-                  const SizedBox(width: 8),
-                  const Expanded(
+                  SizedBox(width: 12.w),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           StringsManager.availableAppointments,
                           style: TextStyle(
-                            color: ColorsManager.navy,
-                            fontSize: 22,
+                            color: ColorsManager.figmaNavy,
+                            fontSize: 32.sp,
                             fontWeight: FontWeight.w900,
-                            height: 1.15,
+                            height: 1.1,
                           ),
                         ),
-                        SizedBox(height: 6),
+                        SizedBox(height: 8.h),
                         Text(
                           StringsManager.availableAppointmentsSubtitle,
                           style: TextStyle(
-                            color: ColorsManager.sky,
-                            fontSize: 12,
+                            color: ColorsManager.figmaTeal,
+                            fontSize: 15.sp,
                             fontWeight: FontWeight.w600,
                             height: 1.25,
                           ),
@@ -89,9 +97,9 @@ class _AvailableAppointmentsScreenState
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10.w),
                   CircleAvatar(
-                    radius: 36,
+                    radius: 48.r,
                     backgroundColor: ColorsManager.white,
                     backgroundImage: AssetImage(doctor.avatarAsset),
                   ),
@@ -99,236 +107,226 @@ class _AvailableAppointmentsScreenState
               ),
             ),
 
-            // Doctor Mini Summary Card
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: ColorsManager.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: ColorsManager.border.withValues(alpha: 0.55),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              decoration: const BoxDecoration(
+                color: ColorsManager.white,
+                border: Border(
+                  bottom: BorderSide(
+                    color: ColorsManager.figmaSlotHeader,
+                    width: 1.2,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Column(
+              ),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.star_rounded,
+                            color: const Color(0xFFFFB300),
+                            size: 18.r,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            doctor.rating.toStringAsFixed(1),
+                            style: TextStyle(
+                              color: ColorsManager.figmaNavy,
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '(${doctor.reviewsCount} reviews)',
+                        style: TextStyle(
+                          color: ColorsManager.figmaNavy,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    height: 36.h,
+                    width: 1.2,
+                    margin: EdgeInsets.symmetric(horizontal: 14.w),
+                    color: ColorsManager.figmaSlotHeader,
+                  ),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.star_rounded,
-                              color: Color(0xFFFFB300),
-                              size: 16,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              doctor.rating.toStringAsFixed(1),
-                              style: const TextStyle(
-                                color: ColorsManager.navy,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          doctor.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: ColorsManager.figmaNavy,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         Text(
-                          '(${doctor.reviewsCount} reviews)',
-                          style: const TextStyle(
-                            color: ColorsManager.muted,
-                            fontSize: 10,
+                          doctor.primarySpecialty,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: ColorsManager.figmaTeal,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
-                    Container(
-                      height: 30,
-                      width: 1,
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
-                      color: ColorsManager.border.withValues(alpha: 0.5),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            doctor.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: ColorsManager.navy,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            doctor.primarySpecialty,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: ColorsManager.sky,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: ColorsManager.paleBlue,
-                      backgroundImage: AssetImage(doctor.avatarAsset),
-                    ),
-                  ],
-                ),
+                  ),
+                  Container(
+                    height: 36.h,
+                    width: 1.2,
+                    margin: EdgeInsets.symmetric(horizontal: 12.w),
+                    color: ColorsManager.figmaSlotHeader,
+                  ),
+                  CircleAvatar(
+                    radius: 22.r,
+                    backgroundColor: ColorsManager.figmaIceBlue,
+                    backgroundImage: AssetImage(doctor.avatarAsset),
+                  ),
+                ],
               ),
             ),
 
-            // Days & Time Slots List
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+                padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 28.h),
                 itemCount: doctor.availableDays.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 16),
+                separatorBuilder: (_, _) => SizedBox(height: 22.h),
                 itemBuilder: (context, dayIndex) {
                   final day = doctor.availableDays[dayIndex];
                   final selectedSlot =
                       _selectedSlots[dayIndex] ?? day.slots.first;
 
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: ColorsManager.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: ColorsManager.border.withValues(alpha: 0.5),
+                  return Column(
+                    children: [
+
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ColorsManager.figmaSlotHeader,
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              day.fullDateLabel,
+                              style: TextStyle(
+                                color: ColorsManager.figmaNavy,
+                                fontSize: 19.sp,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Icon(
+                              Icons.calendar_month_outlined,
+                              color: ColorsManager.figmaNavy,
+                              size: 22.r,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFD9ECFA),
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(17),
+                      SizedBox(height: 12.h),
+
+                      Row(
+                        children: [
+                          InkWell(
+                            onTap: () => _bookSlot(day, selectedSlot),
+                            borderRadius: BorderRadius.circular(7.r),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 4.w,
+                                vertical: 6.h,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    StringsManager.book,
+                                    style: TextStyle(
+                                      color: ColorsManager.figmaNavy,
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Icon(
+                                    Icons.check_box_outlined,
+                                    color: ColorsManager.figmaNavy,
+                                    size: 18.r,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                day.fullDateLabel,
-                                style: const TextStyle(
-                                  color: ColorsManager.navy,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const Icon(
-                                Icons.calendar_month_outlined,
-                                color: ColorsManager.navy,
-                                size: 18,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              InkWell(
-                                onTap: () => _bookSlot(day, selectedSlot),
-                                borderRadius: BorderRadius.circular(10),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: ColorsManager.navy,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        StringsManager.book,
-                                        style: TextStyle(
-                                          color: ColorsManager.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      SizedBox(width: 4),
-                                      Icon(
-                                        Icons.check_box_outlined,
-                                        color: ColorsManager.white,
-                                        size: 14,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: day.slots.map((slot) {
-                                    final isSelected = slot == selectedSlot;
-                                    return GestureDetector(
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                for (int i = 0; i < day.slots.length; i++) ...[
+                                  if (i > 0) SizedBox(width: 8.w),
+                                  Expanded(
+                                    child: GestureDetector(
                                       onTap: () {
                                         setState(() {
-                                          _selectedSlots[dayIndex] = slot;
+                                          _selectedSlots[dayIndex] =
+                                              day.slots[i];
                                         });
                                       },
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 8,
-                                        ),
+                                        padding:
+                                            EdgeInsets.symmetric(vertical: 10.h),
+                                        alignment: Alignment.center,
                                         decoration: BoxDecoration(
-                                          color: isSelected
-                                              ? ColorsManager.blue
-                                              : ColorsManager.paleBlue,
+                                          color: day.slots[i] == selectedSlot
+                                              ? ColorsManager.figmaSlotActive
+                                              : ColorsManager.figmaIceBlue,
                                           borderRadius:
-                                              BorderRadius.circular(10),
+                                              BorderRadius.circular(7.r),
                                           border: Border.all(
-                                            color: isSelected
-                                                ? ColorsManager.blue
-                                                : ColorsManager.border
-                                                    .withValues(alpha: 0.6),
+                                            color: day.slots[i] == selectedSlot
+                                                ? ColorsManager.figmaSlotActive
+                                                : ColorsManager.figmaSlotHeader,
                                           ),
                                         ),
                                         child: Text(
-                                          slot,
+                                          day.slots[i],
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            color: isSelected
+                                            color: day.slots[i] == selectedSlot
                                                 ? ColorsManager.white
-                                                : ColorsManager.navy,
-                                            fontSize: 11,
+                                                : ColorsManager.figmaNavy,
+                                            fontSize: 14.sp,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   );
                 },
               ),

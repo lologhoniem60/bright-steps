@@ -24,13 +24,20 @@ abstract final class RegisterService {
         },
       );
 
-      final model = RegisterResponseModel.fromJson(response.data as Map<String, dynamic>);
+      final model = response.data is Map<String, dynamic>
+          ? RegisterResponseModel.fromJson(
+              response.data as Map<String, dynamic>,
+              httpStatusCode: response.statusCode,
+            )
+          : RegisterResponseModel(statusCode: response.statusCode);
 
-      if (model.statusCode == 200 || response.statusCode == 200 || response.statusCode == 201) {
+      if (model.isSuccess) {
         await PrefsManager.saveUserData(
+          token: model.token,
           parentId: model.parentId,
           fullName: model.fullName,
           email: model.email,
+          phone: model.phone,
         );
       }
 
