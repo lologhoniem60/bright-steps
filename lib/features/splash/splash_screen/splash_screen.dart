@@ -40,15 +40,30 @@ class _SplashScreenState extends State<SplashScreen> {
     if (PrefsManager.isRememberMe() &&
         PrefsManager.isTokenValid() &&
         parentId != null) {
-      final children = await KidsProfileService.getChildrenByParent(parentId);
+      final result = await KidsProfileService.fetchChildrenByParent(parentId);
       if (!mounted) return;
-      if (children.isEmpty) {
+      if (!result.isSuccess) {
+        await PrefsManager.clearUserData();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.errorMessage ??
+                  'Unable to connect to the server. Please sign in again.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+        Navigator.pushReplacementNamed(context, Routes.loginRoute);
+        return;
+      }
+      if (result.children.isEmpty) {
         Navigator.pushReplacementNamed(context, Routes.kidsProfileRoute);
       } else {
         Navigator.pushReplacementNamed(
           context,
           Routes.selectChildRoute,
-          arguments: children,
+          arguments: result.children,
         );
       }
       return;

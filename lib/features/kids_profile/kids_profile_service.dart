@@ -14,6 +14,18 @@ class ChildActionResult {
   bool get isSuccess => child != null && errorMessage == null;
 }
 
+class ChildrenFetchResult {
+  final List<ChildModel> children;
+  final String? errorMessage;
+
+  const ChildrenFetchResult({
+    this.children = const [],
+    this.errorMessage,
+  });
+
+  bool get isSuccess => errorMessage == null;
+}
+
 abstract final class KidsProfileService {
   static String formatApiDate(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
@@ -37,7 +49,7 @@ abstract final class KidsProfileService {
     return children.first;
   }
 
-  static Future<List<ChildModel>> getChildrenByParent(int parentId) async {
+  static Future<ChildrenFetchResult> fetchChildrenByParent(int parentId) async {
     try {
       final response = await ApiManager.getData(
         url: EndPoints.children,
@@ -84,12 +96,19 @@ abstract final class KidsProfileService {
             await _cacheChild(children.first);
           }
         }
-        return children;
+        return ChildrenFetchResult(children: children);
       }
-      return const [];
-    } catch (_) {
-      return const [];
+      return const ChildrenFetchResult();
+    } catch (e) {
+      return ChildrenFetchResult(
+        errorMessage: AppException.fromError(e).message,
+      );
     }
+  }
+
+  static Future<List<ChildModel>> getChildrenByParent(int parentId) async {
+    final result = await fetchChildrenByParent(parentId);
+    return result.children;
   }
 
   static Future<ChildActionResult> createChild({
