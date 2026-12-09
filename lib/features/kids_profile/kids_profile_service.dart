@@ -2,7 +2,6 @@ import '../../core/api/api_manager.dart';
 import '../../core/api/end_points.dart';
 import '../../core/errors/app_exceptions.dart';
 import '../../core/prefs_manager/prefs_manager.dart';
-import '../../core/resources/assets_manager.dart';
 import '../../models/child_model.dart';
 
 class ChildActionResult {
@@ -53,7 +52,6 @@ abstract final class KidsProfileService {
     try {
       final response = await ApiManager.getData(
         url: EndPoints.children,
-        query: {'parentId': parentId},
       );
 
       final rawList = response.data is List
@@ -67,7 +65,6 @@ abstract final class KidsProfileService {
         final children = rawList
             .whereType<Map<String, dynamic>>()
             .map(ChildModel.fromJson)
-            .where((c) => c.parentId == parentId)
             .map((c) {
               if (c.avatarId == null || c.avatarId!.isEmpty) {
                 final savedAvatar = PrefsManager.getChildAvatarById(c.childId);
@@ -127,8 +124,7 @@ abstract final class KidsProfileService {
           'gender': gender,
           'birthDate': formatApiDate(birthDate),
           'conditionType': conditionType,
-          'avatarId': AssetsManager.avatarIntFromId(avatarId),
-          'parentId': parentId,
+          'avatarId': avatarId,
         },
       );
 
@@ -171,13 +167,11 @@ abstract final class KidsProfileService {
       final response = await ApiManager.putData(
         url: '${EndPoints.children}/$childId',
         data: {
-          'childId': childId,
           'name': name.trim(),
           'gender': gender,
           'birthDate': formatApiDate(birthDate),
           'conditionType': conditionType,
-          'avatarId': AssetsManager.avatarIntFromId(avatarId),
-          'parentId': parentId,
+          'avatarId': avatarId,
         },
       );
 
