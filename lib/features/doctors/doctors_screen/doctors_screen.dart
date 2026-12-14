@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -6,62 +8,142 @@ import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../doctors_service.dart';
+import '../widgets/doctor_avatar_image.dart';
 
 class DoctorsScreen extends StatefulWidget {
-  const DoctorsScreen({super.key});
+  const DoctorsScreen({
+    super.key,
+    this.initialDoctors,
+    this.loadFromApi = true,
+  });
+
+  final List<DoctorModel>? initialDoctors;
+  final bool loadFromApi;
 
   @override
   State<DoctorsScreen> createState() => _DoctorsScreenState();
 }
 
 class _DoctorsScreenState extends State<DoctorsScreen> {
-  static const List<String> _figmaSpecialtyChips = [
-    'Psychologist',
-    'Speech Therapist',
-    'Behavioral Specialist',
-    'Pediatrician',
-    'Dermatologist',
-  ];
-
   final TextEditingController _searchController = TextEditingController();
-  String? _selectedType;
-  String _selectedGovernorate = DoctorModel.governorates.first;
+  Timer? _searchDebounce;
+
+  List<DoctorModel> _doctors = const [];
+  List<SpecialtyModel> _specialties = const [];
+  List<GovernorateModel> _governorates = const [];
+  Map<int, String> _specialtyNames = const {};
+  Map<int, String> _governorateNames = const {};
+
+  int? _selectedSpecialtyId;
+  int? _selectedGovId;
+  bool _isInitialLoading = false;
+  bool _isFiltering = false;
+  String? _errorMessage;
+
   final Set<int> _favoriteIds = {};
   bool _showFavoritesOnly = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.initialDoctors != null) {
+      _doctors = widget.initialDoctors!;
+    }
+    if (widget.loadFromApi) {
+      _loadInitialCatalog();
+    }
+  }
+
+  @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  List<DoctorModel> get _filteredDoctors {
-    final query = _searchController.text.trim().toLowerCase();
-    return DoctorModel.mockDoctors.where((doctor) {
-      final matchesQuery = query.isEmpty ||
-          doctor.name.toLowerCase().contains(query) ||
-          doctor.primarySpecialty.toLowerCase().contains(query) ||
-          doctor.specialties.any((s) => s.toLowerCase().contains(query));
+  Future<void> _loadInitialCatalog() async {
+    setState(() {
+      _isInitialLoading = true;
+      _errorMessage = null;
+    });
 
-      final matchesType = _selectedType == null ||
-          doctor.primarySpecialty == _selectedType ||
-          doctor.specialties.contains(_selectedType);
+    final result = await DoctorsService.fetchInitialCatalog();
+    if (!mounted) return;
 
-      final matchesGov =
-          _selectedGovernorate == StringsManager.allGovernorates ||
-              doctor.governorate == _selectedGovernorate;
-
-      final matchesFav =
-          !_showFavoritesOnly || _favoriteIds.contains(doctor.id);
-
-      return matchesQuery && matchesType && matchesGov && matchesFav;
-    }).toList();
+    setState(() {
+      _isInitialLoading = false;
+      _specialties = result.specialties;
+      _governorates = result.governorates;
+      _specialtyNames = {
+        for (final s in result.specialties) s.specialtyId: s.specialtyName,
+      };
+      _governorateNames = {
+        for (final g in result.governorates) g.govId: g.govName,
+      };
+      if (result.isSuccess) {
+        _doctors = result.doctors;
+      } else {
+        _errorMessage = result.errorMessage;
+      }
+    });
   }
 
-  String _formatSpecialtyChipLabel(String type) {
-    if (type == 'Speech Therapist') return 'Speech\nTherapist';
-    if (type == 'Behavioral Specialist') return 'Behavioral\nSpecialist';
-    return type;
+  Future<void> _fetchFilteredDoctors() async {
+    if (!widget.loadFromApi) return;
+
+    setState(() {
+      _isFiltering = true;
+      _errorMessage = null;
+    });
+
+    final result = await DoctorsService.fetchDoctors(
+      govId: _selectedGovId,
+      specialtyId: _selectedSpecialtyId,
+      search: _searchController.text,
+      specialtyNames: _specialtyNames,
+      governorateNames: _governorateNames,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _isFiltering = false;
+      if (result.isSuccess) {
+        _doctors = result.doctors;
+      } else {
+        _errorMessage = result.errorMessage;
+      }
+    });
+  }
+
+  void _onSearchChanged(String _) {
+    _searchDebounce?.cancel();
+    if (!widget.loadFromApi) {
+      setState(() {});
+      return;
+    }
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      _fetchFilteredDoctors,
+    );
+  }
+
+  List<DoctorModel> get _visibleDoctors {
+    Iterable<DoctorModel> list = _doctors;
+    if (!widget.loadFromApi) {
+      final query = _searchController.text.trim().toLowerCase();
+      if (query.isNotEmpty) {
+        list = list.where(
+          (d) =>
+              d.name.toLowerCase().contains(query) ||
+              d.primarySpecialty.toLowerCase().contains(query),
+        );
+      }
+    }
+    if (_showFavoritesOnly) {
+      list = list.where((d) => _favoriteIds.contains(d.id));
+    }
+    return list.toList();
   }
 
   List<Shadow> get _textShadow => [
@@ -74,7 +156,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final doctors = _filteredDoctors;
+    final doctors = _visibleDoctors;
 
     return Scaffold(
       backgroundColor: ColorsManager.white,
@@ -82,34 +164,76 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.only(bottom: 12.h),
-                children: [
-                  _buildHeader(context),
-                  SizedBox(height: 10.h),
-                  _buildSearchSection(),
-                  SizedBox(height: 16.h),
-                  _buildDoctorTypeSection(),
-                  SizedBox(height: 14.h),
-                  _buildLocationSection(),
-                  SizedBox(height: 18.h),
-                  if (doctors.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48.h),
-                      child: Center(
-                        child: Text(
-                          StringsManager.noDoctorsFound,
-                          style: TextStyle(
-                            color: ColorsManager.muted,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
+              child: RefreshIndicator(
+                color: ColorsManager.figmaBlue,
+                onRefresh: _loadInitialCatalog,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  children: [
+                    _buildHeader(context),
+                    SizedBox(height: 10.h),
+                    _buildSearchSection(),
+                    SizedBox(height: 16.h),
+                    _buildDoctorTypeSection(),
+                    SizedBox(height: 14.h),
+                    _buildLocationSection(),
+                    SizedBox(height: 18.h),
+                    if (_isInitialLoading || _isFiltering)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: ColorsManager.figmaBlue,
                           ),
                         ),
-                      ),
-                    )
-                  else
-                    ...doctors.map(_buildDoctorRow),
-                ],
+                      )
+                    else if (_errorMessage != null)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24.w,
+                          vertical: 36.h,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              _errorMessage!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            FilledButton(
+                              onPressed: _loadInitialCatalog,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: ColorsManager.figmaBlue,
+                              ),
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (doctors.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48.h),
+                        child: Center(
+                          child: Text(
+                            StringsManager.noDoctorsFound,
+                            style: TextStyle(
+                              color: ColorsManager.muted,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...doctors.map(_buildDoctorRow),
+                  ],
+                ),
               ),
             ),
             _buildBottomBar(context),
@@ -188,8 +312,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             bottom: -4.h,
             child: Image.asset(
               AssetsManager.doctorHeaderBanner,
-              width: 150.w,
-              height: 150.h,
+              width: 162.w,
+              height: 162.h,
               fit: BoxFit.contain,
             ),
           ),
@@ -268,7 +392,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
-                onChanged: (_) => setState(() {}),
+                onChanged: _onSearchChanged,
                 style: TextStyle(
                   fontSize: 16.sp,
                   color: ColorsManager.figmaNavy,
@@ -328,72 +452,118 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             ),
           ),
           SizedBox(height: 8.h),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (int index = 0;
-                    index < _figmaSpecialtyChips.length;
-                    index++) ...[
-                  if (index > 0) SizedBox(width: 9.w),
-                  Builder(
-                    builder: (context) {
-                      final type = _figmaSpecialtyChips[index];
-                      final isSelected = _selectedType == type;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedType = isSelected ? null : type;
-                          });
-                        },
-                        child: Container(
-                          width: 103.w,
-                          constraints: BoxConstraints(minHeight: 52.h),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 4.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? ColorsManager.figmaSkySurface
-                                : ColorsManager.figmaChipBlue,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: isSelected
-                                  ? ColorsManager.border
-                                  : ColorsManager.white,
-                              width: isSelected ? 1.4 : 1,
-                            ),
-                          ),
-                          child: Text(
-                            _formatSpecialtyChipLabel(type),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: ColorsManager.figmaNavy,
-                              fontSize: 14.5.sp,
-                              fontWeight: FontWeight.w700,
-                              height: 1.15,
-                              shadows: _textShadow,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+          if (_specialties.isEmpty)
+            SizedBox(
+              height: 52.h,
+              child: Center(
+                child: Text(
+                  _isInitialLoading ? '...' : 'No specialties available',
+                  style: TextStyle(
+                    color: ColorsManager.muted,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (int index = 0; index < _specialties.length; index++) ...[
+                    if (index > 0) SizedBox(width: 9.w),
+                    Builder(
+                      builder: (context) {
+                        final specialty = _specialties[index];
+                        final isSelected =
+                            _selectedSpecialtyId == specialty.specialtyId;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedSpecialtyId =
+                                  isSelected ? null : specialty.specialtyId;
+                            });
+                            _fetchFilteredDoctors();
+                          },
+                          child: Container(
+                            constraints: BoxConstraints(
+                              minWidth: 103.w,
+                              maxWidth: 156.w,
+                              minHeight: 52.h,
+                            ),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 6.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? ColorsManager.figmaSkySurface
+                                  : ColorsManager.figmaChipBlue,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: isSelected
+                                    ? ColorsManager.border
+                                    : ColorsManager.white,
+                                width: isSelected ? 1.4 : 1,
+                              ),
+                            ),
+                            child: Text(
+                              specialty.specialtyName,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: ColorsManager.figmaNavy,
+                                fontSize: 13.5.sp,
+                                fontWeight: FontWeight.w700,
+                                height: 1.15,
+                                shadows: _textShadow,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
   Widget _buildLocationSection() {
-    final isAll = _selectedGovernorate == StringsManager.allGovernorates;
+    final isAll = _selectedGovId == null;
+    final dropdownItems = <DropdownMenuItem<int?>>[
+      DropdownMenuItem<int?>(
+        value: null,
+        child: Text(
+          StringsManager.selectGovernorate,
+          style: TextStyle(
+            color: ColorsManager.figmaNavy,
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      ..._governorates.map(
+        (gov) => DropdownMenuItem<int?>(
+          value: gov.govId,
+          child: Text(
+            gov.govName,
+            style: TextStyle(
+              color: ColorsManager.figmaNavy,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    ];
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 2.w),
       padding: EdgeInsets.fromLTRB(7.w, 6.h, 30.w, 10.h),
@@ -439,54 +609,46 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
               borderRadius: BorderRadius.circular(70.r),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedGovernorate,
+              child: DropdownButton<int?>(
+                value: _selectedGovId,
                 isExpanded: true,
                 icon: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: ColorsManager.black,
                   size: 22.r,
                 ),
-                selectedItemBuilder: (context) => DoctorModel.governorates
-                    .map(
-                      (gov) => Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          gov == StringsManager.allGovernorates
-                              ? StringsManager.selectGovernorate
-                              : gov,
-                          style: TextStyle(
-                            color: isAll
-                                ? ColorsManager.figmaHintMuted
-                                : ColorsManager.figmaNavy,
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
+                selectedItemBuilder: (context) => [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      StringsManager.selectGovernorate,
+                      style: TextStyle(
+                        color: isAll
+                            ? ColorsManager.figmaHintMuted
+                            : ColorsManager.figmaNavy,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  ..._governorates.map(
+                    (gov) => Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        gov.govName,
+                        style: TextStyle(
+                          color: ColorsManager.figmaNavy,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    )
-                    .toList(),
-                items: DoctorModel.governorates
-                    .map(
-                      (gov) => DropdownMenuItem(
-                        value: gov,
-                        child: Text(
-                          gov == StringsManager.allGovernorates
-                              ? StringsManager.selectGovernorate
-                              : gov,
-                          style: TextStyle(
-                            color: ColorsManager.figmaNavy,
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                    ),
+                  ),
+                ],
+                items: dropdownItems,
                 onChanged: (val) {
-                  if (val != null) {
-                    setState(() => _selectedGovernorate = val);
-                  }
+                  setState(() => _selectedGovId = val);
+                  _fetchFilteredDoctors();
                 },
               ),
             ),
@@ -533,8 +695,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                       ],
                     ),
                     child: ClipOval(
-                      child: Image.asset(
-                        doctor.avatarAsset,
+                      child: DoctorAvatarImage(
+                        doctor: doctor,
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -576,27 +738,29 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                                 ],
                               ),
                             ),
-                            SizedBox(width: 6.w),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  doctor.governorate,
-                                  style: TextStyle(
-                                    color: ColorsManager.figmaBlue,
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.w700,
-                                    shadows: _textShadow,
+                            if (doctor.governorate.isNotEmpty) ...[
+                              SizedBox(width: 6.w),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    doctor.governorate,
+                                    style: TextStyle(
+                                      color: ColorsManager.figmaBlue,
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.w700,
+                                      shadows: _textShadow,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(width: 3.w),
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  color: ColorsManager.figmaNavy,
-                                  size: 22.r,
-                                ),
-                              ],
-                            ),
+                                  SizedBox(width: 3.w),
+                                  Icon(
+                                    Icons.location_on_outlined,
+                                    color: ColorsManager.figmaNavy,
+                                    size: 22.r,
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                         SizedBox(height: 6.h),

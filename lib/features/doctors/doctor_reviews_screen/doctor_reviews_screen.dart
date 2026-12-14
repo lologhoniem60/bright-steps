@@ -92,12 +92,27 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
             _buildSummaryBanner(context),
             SizedBox(height: 10.h),
             Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.only(bottom: 12.h),
-                itemCount: _reviews.length,
-                separatorBuilder: (_, _) => SizedBox(height: 14.h),
-                itemBuilder: (context, index) => _buildReviewCard(index),
-              ),
+              child: _reviews.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 28.w),
+                        child: Text(
+                          'No reviews yet. Be the first to review ${widget.doctor.name}!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: ColorsManager.figmaTeal,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      itemCount: _reviews.length,
+                      separatorBuilder: (_, _) => SizedBox(height: 14.h),
+                      itemBuilder: (context, index) => _buildReviewCard(index),
+                    ),
             ),
             _buildBottomReturnButton(context),
           ],

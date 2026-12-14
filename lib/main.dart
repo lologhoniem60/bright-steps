@@ -22,7 +22,7 @@ class BrightStepsApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilPlusInit(
+    return  ScreenUtilPlusInit(
       designSize: const Size(452, 958),
       minTextAdapt: true,
       splitScreenMode: true,

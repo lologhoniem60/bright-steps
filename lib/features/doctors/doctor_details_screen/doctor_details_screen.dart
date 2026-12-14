@@ -7,6 +7,7 @@ import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../widgets/doctor_avatar_image.dart';
 
 class DoctorDetailsScreen extends StatelessWidget {
   const DoctorDetailsScreen({super.key, required this.doctor});
@@ -22,7 +23,7 @@ class DoctorDetailsScreen extends StatelessWidget {
       ];
 
   Future<void> _openMap(BuildContext context) async {
-    final googleMapsUri = Uri.parse(doctor.mapUrl);
+    final googleMapsUri = Uri.parse(doctor.resolvedMapUrl);
 
     var launched = await launchUrl(
       googleMapsUri,
@@ -47,6 +48,17 @@ class DoctorDetailsScreen extends StatelessWidget {
 
   Future<void> _makePhoneCall(BuildContext context) async {
     final cleanedPhone = doctor.phone.replaceAll(RegExp(r'[\s\-()]'), '');
+    if (cleanedPhone.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Phone number is not available for this doctor.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return;
+    }
     final phoneUri = Uri(scheme: 'tel', path: cleanedPhone);
 
     final launched = await launchUrl(
@@ -269,8 +281,8 @@ class DoctorDetailsScreen extends StatelessWidget {
             ),
           ),
           SizedBox(width: 6.w),
-          Image.asset(
-            doctor.avatarAsset,
+          DoctorAvatarImage(
+            doctor: doctor,
             width: 146.w,
             height: 156.h,
             fit: BoxFit.contain,

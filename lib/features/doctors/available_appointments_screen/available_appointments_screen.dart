@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
+import '../../../core/prefs_manager/prefs_manager.dart';
 import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../doctors_service.dart';
+import '../widgets/doctor_avatar_image.dart';
 
 class AvailableAppointmentsScreen extends StatefulWidget {
   const AvailableAppointmentsScreen({super.key, required this.doctor});
@@ -21,6 +24,7 @@ class _AvailableAppointmentsScreenState
     extends State<AvailableAppointmentsScreen> {
   final Map<int, String> _selectedSlots = {};
   bool _isFavorite = false;
+  int? _bookingDayIndex;
 
   List<Shadow> get _textShadow => [
         Shadow(
@@ -30,16 +34,51 @@ class _AvailableAppointmentsScreenState
         ),
       ];
 
-  void _bookSlot(AppointmentDayModel day, String slot) {
-    Navigator.pushNamed(
-      context,
-      Routes.appointmentBookedRoute,
-      arguments: AppointmentBookingModel(
-        doctor: widget.doctor,
-        dateLabel: day.fullDateLabel,
-        timeSlot: slot,
-      ),
+  Future<void> _bookSlot(
+    AppointmentDayModel day,
+    String slot,
+    int dayIndex,
+  ) async {
+    if (_bookingDayIndex != null) return;
+    setState(() => _bookingDayIndex = dayIndex);
+
+    final consultationDate = DoctorsService.combineDateAndTimeSlot(day, slot);
+    final childName = PrefsManager.getChildName()?.trim();
+    final childId = PrefsManager.getChildId();
+    final notes = (childName != null && childName.isNotEmpty)
+        ? 'Child: $childName${childId != null ? ' (ID: $childId)' : ''}'
+        : null;
+
+    final result = await DoctorsService.bookConsultation(
+      doctorId: widget.doctor.id,
+      consultationDate: consultationDate,
+      notes: notes,
     );
+
+    if (!mounted) return;
+    setState(() => _bookingDayIndex = null);
+
+    if (result.isSuccess) {
+      Navigator.pushNamed(
+        context,
+        Routes.appointmentBookedRoute,
+        arguments: AppointmentBookingModel(
+          doctor: widget.doctor,
+          dateLabel: day.fullDateLabel,
+          timeSlot: slot,
+          consultation: result.consultation,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.errorMessage ?? 'Could not book appointment. Please try again.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -164,8 +203,8 @@ class _AvailableAppointmentsScreenState
                 ),
               ),
               SizedBox(width: 6.w),
-              Image.asset(
-                doctor.avatarAsset,
+              DoctorAvatarImage(
+                doctor: doctor,
                 width: 148.w,
                 height: 154.h,
                 fit: BoxFit.contain,
@@ -267,8 +306,8 @@ class _AvailableAppointmentsScreenState
             ),
           ),
           _buildCyanVerticalBar(),
-          Image.asset(
-            doctor.avatarAsset,
+          DoctorAvatarImage(
+            doctor: doctor,
             width: 42.w,
             height: 42.h,
             fit: BoxFit.contain,
@@ -363,7 +402,9 @@ class _AvailableAppointmentsScreenState
             children: [
               Expanded(
                 child: GestureDetector(
-                  onTap: () => _bookSlot(day, selectedSlot),
+                  onTap: _bookingDayIndex == null
+                      ? () => _bookSlot(day, selectedSlot, dayIndex)
+                      : null,
                   child: Container(
                     constraints: BoxConstraints(minHeight: 58.h),
                     padding: EdgeInsets.symmetric(
@@ -381,30 +422,41 @@ class _AvailableAppointmentsScreenState
                         ),
                       ],
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            StringsManager.book,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: ColorsManager.figmaNavy,
-                              fontSize: 15.5.sp,
-                              fontWeight: FontWeight.w800,
-                              shadows: _textShadow,
+                    child: _bookingDayIndex == dayIndex
+                        ? Center(
+                            child: SizedBox(
+                              width: 22.r,
+                              height: 22.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: ColorsManager.figmaNavy,
+                              ),
                             ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  StringsManager.book,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: ColorsManager.figmaNavy,
+                                    fontSize: 15.5.sp,
+                                    fontWeight: FontWeight.w800,
+                                    shadows: _textShadow,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 6.w),
+                              Icon(
+                                Icons.check_box_outlined,
+                                color: ColorsManager.figmaTeal,
+                                size: 26.r,
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Icon(
-                          Icons.check_box_outlined,
-                          color: ColorsManager.figmaTeal,
-                          size: 26.r,
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),

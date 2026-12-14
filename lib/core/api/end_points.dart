@@ -6,4 +6,8 @@ abstract final class EndPoints {
   static const String verifyCode = '/api/Auth/verify-code';
   static const String resetPassword = '/api/Auth/reset-password';
   static const String children = '/api/Children';
+  static const String doctors = '/api/Doctors';
+  static const String specialties = '/api/Specialties';
+  static const String governorates = '/api/Governorates';
+  static const String consultations = '/api/Consultations';
 }
