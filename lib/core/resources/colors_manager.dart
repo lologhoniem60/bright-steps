@@ -29,4 +29,18 @@ abstract final class ColorsManager {
   static const figmaSlotHeader = Color(0xFFBDDDE7);
   static const figmaSlotActive = Color(0xFF69B2EC);
   static const figmaShadow = Color(0x26000000);
+  static const figmaBannerSky = Color(0xFFDAEBF8);
+  static const figmaSearchTint = Color(0x2406A0C0);
+  static const figmaSearchBorder = Color(0xFFDDEFF6);
+  static const figmaCardBorder = Color(0x40000000);
+  static const figmaHintMuted = Color(0x66000000);
+  static const figmaDropShadow = Color(0x40000000);
+  static const figmaElevationKey = Color(0x4D000000);
+  static const figmaElevationAmbient = Color(0x26000000);
+  static const figmaAddressSubCard = Color(0xFFD3E6F2);
+  static const figmaBookCream = Color(0xFFFDF5E2);
+  static const figmaStarYellow = Color(0xFFCDD032);
+  static const figmaStarOlive = Color(0xFF8C9E18);
+  static const figmaRatingOuter = Color(0xFFE5EFF8);
+  static const figmaRatingInner = Color(0xFFECF4FB);
 }

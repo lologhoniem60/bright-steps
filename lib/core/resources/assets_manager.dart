@@ -80,4 +80,22 @@ abstract final class AssetsManager {
   static const String reviewerHeba = '$basePath/reviewer_heba.png';
   static const String appointmentBookedCalendar = '$basePath/appointment_booked_calendar.png';
   static const String appointmentBookedCheck = '$basePath/appointment_booked_check.png';
+  static const String figmaStarGold = '$basePath/figma_star_gold.png';
+  static const String figmaSearchIcon = '$basePath/figma_search_icon.png';
+  static const String figmaHomeIcon = '$basePath/figma_home_icon.png';
+  static const String figmaNavFavorites = '$basePath/figma_nav_favorites.png';
+  static const String figmaNavArticles = '$basePath/figma_nav_articles.png';
+  static const String figmaNavMore = '$basePath/figma_nav_more.png';
+  static const String figmaPhoneIcon = '$basePath/figma_phone_icon.png';
+  static const String figmaStethoscopeIcon = '$basePath/figma_stethoscope_icon.png';
+  static const String figmaBodyIcon = '$basePath/figma_body_icon.png';
+  static const String figmaBriefcaseIcon = '$basePath/figma_briefcase_icon.png';
+  static const String figmaThumbUpIcon = '$basePath/figma_thumb_up_icon.png';
+  static const String figmaReviewBoardIcon = '$basePath/figma_review_board_icon.png';
+  static const String figmaReviewHeartIcon = '$basePath/figma_review_heart_icon.png';
+  static const String figmaCyanBar = '$basePath/figma_cyan_bar.png';
+  static const String figmaWritePenIcon = '$basePath/figma_write_pen_icon.png';
+  static const String figmaTelegramSendIcon = '$basePath/figma_telegram_send_icon.png';
+  static const String figmaClockIcon = '$basePath/figma_clock_icon.png';
+  static const String figmaCalendarIcon = '$basePath/figma_calendar_icon.png';
 }
