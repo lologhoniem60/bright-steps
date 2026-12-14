@@ -7,6 +7,7 @@ import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../widgets/doctor_avatar_image.dart';
 
 class AppointmentBookedScreen extends StatelessWidget {
   const AppointmentBookedScreen({super.key, required this.booking});
@@ -135,8 +136,8 @@ class AppointmentBookedScreen extends StatelessWidget {
                     _buildSummaryRow(
                       leading: _buildWhiteIconCircle(
                         ClipOval(
-                          child: Image.asset(
-                            booking.doctor.avatarAsset,
+                          child: DoctorAvatarImage(
+                            doctor: booking.doctor,
                             width: 52.w,
                             height: 52.w,
                             fit: BoxFit.cover,

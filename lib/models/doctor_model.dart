@@ -1,4 +1,72 @@
+import '../core/api/end_points.dart';
 import '../core/resources/assets_manager.dart';
+
+class SpecialtyModel {
+  final int specialtyId;
+  final String specialtyName;
+  final String? description;
+
+  const SpecialtyModel({
+    required this.specialtyId,
+    required this.specialtyName,
+    this.description,
+  });
+
+  factory SpecialtyModel.fromJson(Map<String, dynamic> json) {
+    return SpecialtyModel(
+      specialtyId: (json['specialtyId'] as num?)?.toInt() ?? 0,
+      specialtyName: (json['specialtyName'] as String?)?.trim() ?? '',
+      description: (json['description'] as String?)?.trim(),
+    );
+  }
+}
+
+class GovernorateModel {
+  final int govId;
+  final String govName;
+
+  const GovernorateModel({
+    required this.govId,
+    required this.govName,
+  });
+
+  factory GovernorateModel.fromJson(Map<String, dynamic> json) {
+    return GovernorateModel(
+      govId: (json['govId'] as num?)?.toInt() ?? 0,
+      govName: (json['govName'] as String?)?.trim() ?? '',
+    );
+  }
+}
+
+class ConsultationModel {
+  final int consultationId;
+  final int parentId;
+  final int doctorId;
+  final DateTime? consultationDate;
+  final String? notes;
+  final String? status;
+
+  const ConsultationModel({
+    required this.consultationId,
+    required this.parentId,
+    required this.doctorId,
+    this.consultationDate,
+    this.notes,
+    this.status,
+  });
+
+  factory ConsultationModel.fromJson(Map<String, dynamic> json) {
+    final rawDate = json['consultationDate'] as String?;
+    return ConsultationModel(
+      consultationId: (json['consultationId'] as num?)?.toInt() ?? 0,
+      parentId: (json['parentId'] as num?)?.toInt() ?? 0,
+      doctorId: (json['doctorId'] as num?)?.toInt() ?? 0,
+      consultationDate: rawDate != null ? DateTime.tryParse(rawDate) : null,
+      notes: json['notes'] as String?,
+      status: json['status'] as String?,
+    );
+  }
+}
 
 class DoctorReviewModel {
   final String reviewerName;
@@ -23,25 +91,98 @@ class AppointmentDayModel {
   final String shortDate;
   final String fullDateLabel;
   final List<String> slots;
+  final DateTime? date;
 
   const AppointmentDayModel({
     required this.shortDay,
     required this.shortDate,
     required this.fullDateLabel,
     required this.slots,
+    this.date,
   });
+
+  static const List<String> _shortWeekdays = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
+
+  static const List<String> _fullWeekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  static const List<String> _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  static const List<List<String>> _defaultSlotTemplates = [
+    ['9:00 AM', '10:30 AM', '12:00 PM'],
+    ['9:00 AM', '11:00 AM', '1:00 PM'],
+    ['10:00 AM', '12:00 PM', '3:00 PM'],
+  ];
+
+  static List<AppointmentDayModel> generateUpcomingDays({int count = 3}) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day).add(
+      const Duration(days: 1),
+    );
+    return List.generate(count, (index) {
+      final d = start.add(Duration(days: index));
+      final weekdayIndex = d.weekday - 1;
+      return AppointmentDayModel(
+        shortDay: _shortWeekdays[weekdayIndex],
+        shortDate: '${d.day}/${d.month}',
+        fullDateLabel:
+            '${_fullWeekdays[weekdayIndex]}, ${d.day} ${_months[d.month - 1]} ${d.year}',
+        slots: _defaultSlotTemplates[index % _defaultSlotTemplates.length],
+        date: d,
+      );
+    });
+  }
 }
 
 class DoctorModel {
   final int id;
   final String name;
+  final String? email;
+  final int govId;
+  final int specialtyId;
   final String primarySpecialty;
   final List<String> specialties;
   final String governorate;
   final String clinicAddress;
   final String mapUrl;
   final String phone;
+  final String? licenseNumber;
+  final String? website;
+  final String? photoUrl;
   final String about;
+  final int? yearsExperience;
+  final double? consultationFee;
+  final double? latitude;
+  final double? longitude;
+  final bool isActive;
   final double rating;
   final int reviewsCount;
   final String avatarAsset;
@@ -51,19 +192,157 @@ class DoctorModel {
   const DoctorModel({
     required this.id,
     required this.name,
+    this.email,
+    this.govId = 0,
+    this.specialtyId = 0,
     required this.primarySpecialty,
     required this.specialties,
     required this.governorate,
     required this.clinicAddress,
     this.mapUrl = 'https://maps.app.goo.gl/Wqg8meRTjKCaEf6Z8?g_st=ac',
     required this.phone,
+    this.licenseNumber,
+    this.website,
+    this.photoUrl,
     required this.about,
+    this.yearsExperience,
+    this.consultationFee,
+    this.latitude,
+    this.longitude,
+    this.isActive = true,
     required this.rating,
     required this.reviewsCount,
     required this.avatarAsset,
     required this.reviews,
     required this.availableDays,
   });
+
+  static const List<String> _fallbackAvatars = [
+    AssetsManager.doctorMaryam,
+    AssetsManager.doctorKarim,
+    AssetsManager.doctorSarah,
+    AssetsManager.doctorOmar,
+    AssetsManager.doctorAdam,
+  ];
+
+  String? get resolvedPhotoUrl {
+    final raw = photoUrl?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      return raw;
+    }
+    if (raw.startsWith('/')) {
+      return '${EndPoints.baseUrl}$raw';
+    }
+    return '${EndPoints.baseUrl}/$raw';
+  }
+
+  String get resolvedMapUrl {
+    if (latitude != null && longitude != null) {
+      return 'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
+    }
+    final web = website?.trim();
+    if (web != null &&
+        web.isNotEmpty &&
+        (web.contains('maps.app.goo.gl') || web.contains('google.com/maps'))) {
+      return web;
+    }
+    final addr = clinicAddress.trim();
+    if (addr.isNotEmpty) {
+      final query = governorate.trim().isNotEmpty &&
+              !addr.toLowerCase().contains(governorate.trim().toLowerCase())
+          ? '$addr, $governorate, Egypt'
+          : addr;
+      return 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}';
+    }
+    return mapUrl;
+  }
+
+  factory DoctorModel.fromJson(
+    Map<String, dynamic> json, {
+    Map<int, String>? specialtyNames,
+    Map<int, String>? governorateNames,
+  }) {
+    final doctorId =
+        (json['doctorId'] as num?)?.toInt() ?? (json['id'] as num?)?.toInt() ?? 0;
+    final rawName =
+        (json['fullName'] as String?)?.trim() ?? (json['name'] as String?)?.trim();
+    final fullName = (rawName != null && rawName.isNotEmpty) ? rawName : 'Doctor';
+
+    final govId = (json['govId'] as num?)?.toInt() ?? 0;
+    final specialtyId = (json['specialtyId'] as num?)?.toInt() ?? 0;
+
+    final resolvedGov = (json['govName'] as String?)?.trim().isNotEmpty == true
+        ? (json['govName'] as String).trim()
+        : (governorateNames?[govId] ?? '');
+
+    final resolvedSpecialty =
+        (json['specialtyName'] as String?)?.trim().isNotEmpty == true
+            ? (json['specialtyName'] as String).trim()
+            : (specialtyNames?[specialtyId] ?? 'Specialist');
+
+    final parsedSpecialties = <String>[];
+    if (json['specialties'] is List) {
+      for (final item in json['specialties'] as List) {
+        if (item is String && item.trim().isNotEmpty) {
+          parsedSpecialties.add(item.trim());
+        } else if (item is Map<String, dynamic>) {
+          final sName = (item['specialtyName'] as String?)?.trim();
+          if (sName != null && sName.isNotEmpty) {
+            parsedSpecialties.add(sName);
+          }
+        }
+      }
+    }
+    if (parsedSpecialties.isEmpty && resolvedSpecialty.isNotEmpty) {
+      parsedSpecialties.add(resolvedSpecialty);
+    }
+
+    final rawBio = (json['bio'] as String?)?.trim();
+    final yearsExp = (json['yearsExperience'] as num?)?.toInt();
+    final aboutText = (rawBio != null && rawBio.isNotEmpty)
+        ? rawBio
+        : yearsExp != null && yearsExp > 0
+            ? '$fullName is a $resolvedSpecialty with $yearsExp years of experience supporting children and families.'
+            : '$fullName is a dedicated $resolvedSpecialty committed to supporting your child’s growth and well-being.';
+
+    final rawAddress = (json['clinicAddress'] as String?)?.trim();
+    final addressText = (rawAddress != null && rawAddress.isNotEmpty)
+        ? rawAddress
+        : resolvedGov.isNotEmpty
+            ? '$resolvedGov, Egypt'
+            : 'Egypt';
+
+    final fallbackAvatar =
+        _fallbackAvatars[(doctorId > 0 ? doctorId - 1 : 0) % _fallbackAvatars.length];
+
+    return DoctorModel(
+      id: doctorId,
+      name: fullName,
+      email: (json['email'] as String?)?.trim(),
+      govId: govId,
+      specialtyId: specialtyId,
+      primarySpecialty: parsedSpecialties.first,
+      specialties: parsedSpecialties,
+      governorate: resolvedGov,
+      clinicAddress: addressText,
+      phone: (json['phone'] as String?)?.trim() ?? '',
+      licenseNumber: (json['licenseNumber'] as String?)?.trim(),
+      website: (json['website'] as String?)?.trim(),
+      photoUrl: (json['photoUrl'] as String?)?.trim(),
+      about: aboutText,
+      yearsExperience: yearsExp,
+      consultationFee: (json['consultationFee'] as num?)?.toDouble(),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      isActive: json['isActive'] as bool? ?? true,
+      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
+      reviewsCount: (json['reviewsCount'] as num?)?.toInt() ?? 0,
+      avatarAsset: fallbackAvatar,
+      reviews: const [],
+      availableDays: AppointmentDayModel.generateUpcomingDays(),
+    );
+  }
 
   static const List<String> specialtyFilters = [
     'All',
@@ -101,7 +380,8 @@ class DoctorModel {
           reviewerAvatar: AssetsManager.reviewerAmira,
           date: 'October 20, 2026',
           rating: 5.0,
-          comment: 'Dr. Maryam is very kind and always helps our child feel comfortable.',
+          comment:
+              'Dr. Maryam is very kind and always helps our child feel comfortable.',
           likesCount: 24,
         ),
         DoctorReviewModel(
@@ -109,7 +389,8 @@ class DoctorModel {
           reviewerAvatar: AssetsManager.reviewerDuaa,
           date: 'October 15, 2026',
           rating: 5.0,
-          comment: 'An excellent specialist with clear and practical guidance for parents.',
+          comment:
+              'An excellent specialist with clear and practical guidance for parents.',
           likesCount: 19,
         ),
       ],
@@ -134,258 +415,6 @@ class DoctorModel {
         ),
       ],
     ),
-    DoctorModel(
-      id: 2,
-      name: 'Dr. Karim Abdullah',
-      primarySpecialty: 'Speech Therapist',
-      specialties: ['Speech Therapist', 'Language Delays', 'Communication Skills'],
-      governorate: 'Giza',
-      clinicAddress: 'Dr. Karim Abdullah Clinic, Mohandessin, Giza, Egypt',
-      phone: '+20 101 876 5432',
-      about:
-          'Dr. Karim Abdullah is a qualified speech therapist with over 6 years of experience in helping children with speech and language delays, improving communication skills.',
-      rating: 4.7,
-      reviewsCount: 112,
-      avatarAsset: AssetsManager.doctorKarim,
-      reviews: [
-        DoctorReviewModel(
-          reviewerName: 'Amira Hassan',
-          reviewerAvatar: AssetsManager.reviewerAmira,
-          date: 'November 20, 2026',
-          rating: 5.0,
-          comment: 'Dr. Karim is an awesome specialist, always supportive and encouraging.',
-          likesCount: 31,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Duaa Mohamed',
-          reviewerAvatar: AssetsManager.reviewerDuaa,
-          date: 'November 15, 2026',
-          rating: 4.5,
-          comment: 'The sessions were very dedicated, and our child made huge progress.',
-          likesCount: 22,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Heba Ahmed',
-          reviewerAvatar: AssetsManager.reviewerHeba,
-          date: 'November 8, 2026',
-          rating: 5.0,
-          comment: 'An amazing doctor with a great way of explaining exercises.',
-          likesCount: 18,
-        ),
-      ],
-      availableDays: [
-        AppointmentDayModel(
-          shortDay: 'Sat',
-          shortDate: '28/11',
-          fullDateLabel: 'Saturday, 28 November 2026',
-          slots: ['9:00 AM', '10:30 AM', '12:30 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Sun',
-          shortDate: '29/11',
-          fullDateLabel: 'Sunday, 29 November 2026',
-          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Mon',
-          shortDate: '30/11',
-          fullDateLabel: 'Monday, 30 November 2026',
-          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
-        ),
-      ],
-    ),
-    DoctorModel(
-      id: 3,
-      name: 'Dr. Sarah Nabil',
-      primarySpecialty: 'Behavioral Specialist',
-      specialties: [
-        'Behavioral Specialist',
-        'Special Education',
-        'Speech & Language Therapy',
-      ],
-      governorate: 'Alexandria',
-      clinicAddress: 'Dr. Sarah Nabil Clinic, Smouha, Alexandria, Egypt',
-      phone: '+20 102 345 6789',
-      about:
-          'Dr. Sarah Nabil is a behavioral specialist with over 8 years of experience in behavior modification, positive parenting, and special education for children with different needs.',
-      rating: 4.9,
-      reviewsCount: 128,
-      avatarAsset: AssetsManager.doctorSarah,
-      reviews: [
-        DoctorReviewModel(
-          reviewerName: 'Amira Hassan',
-          reviewerAvatar: AssetsManager.reviewerAmira,
-          date: 'October 20, 2026',
-          rating: 5.0,
-          comment: 'Dr. Sarah is very kind and always helps us.',
-          likesCount: 38,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Duaa Mohamed',
-          reviewerAvatar: AssetsManager.reviewerDuaa,
-          date: 'October 15, 2026',
-          rating: 5.0,
-          comment: 'An excellent specialist, and a wonderful session every time.',
-          likesCount: 27,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Heba Ahmed',
-          reviewerAvatar: AssetsManager.reviewerHeba,
-          date: 'October 1, 2026',
-          rating: 5.0,
-          comment: 'A wonderful experience with Dr. Sarah.',
-          likesCount: 21,
-        ),
-      ],
-      availableDays: [
-        AppointmentDayModel(
-          shortDay: 'Sat',
-          shortDate: '26/10',
-          fullDateLabel: 'Saturday, 26 October 2026',
-          slots: ['9:00 AM', '10:30 AM', '12:30 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Sun',
-          shortDate: '27/10',
-          fullDateLabel: 'Sunday, 27 October 2026',
-          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Mon',
-          shortDate: '28/10',
-          fullDateLabel: 'Monday, 28 October 2026',
-          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
-        ),
-      ],
-    ),
-    DoctorModel(
-      id: 4,
-      name: 'Dr. Omar Khaled',
-      primarySpecialty: 'Pediatrician',
-      specialties: [
-        'Pediatrician',
-        'Family Medicine',
-        'Child Health & Development',
-      ],
-      governorate: 'Cairo',
-      clinicAddress: 'Dr. Omar Khaled Clinic, Maadi, Cairo, Egypt',
-      phone: '+20 103 456 7890',
-      about:
-          'Dr. Omar Khaled is a dedicated pediatrician with over 10 years of experience in child health and development. He is committed to provide the best care for your child.',
-      rating: 4.7,
-      reviewsCount: 186,
-      avatarAsset: AssetsManager.doctorOmar,
-      reviews: [
-        DoctorReviewModel(
-          reviewerName: 'Amira Hassan',
-          reviewerAvatar: AssetsManager.reviewerAmira,
-          date: 'August 23, 2026',
-          rating: 5.0,
-          comment: 'Excellent experience with Dr. Omar, very patient and caring.',
-          likesCount: 81,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Duaa Mohamed',
-          reviewerAvatar: AssetsManager.reviewerDuaa,
-          date: 'August 22, 2026',
-          rating: 5.0,
-          comment: 'Very thorough checkup and clear advice for parents.',
-          likesCount: 40,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Heba Ahmed',
-          reviewerAvatar: AssetsManager.reviewerHeba,
-          date: 'August 21, 2026',
-          rating: 4.5,
-          comment: 'My child felt comfortable right away with Dr. Omar.',
-          likesCount: 15,
-        ),
-      ],
-      availableDays: [
-        AppointmentDayModel(
-          shortDay: 'Sat',
-          shortDate: '21/8',
-          fullDateLabel: 'Saturday, 21 August 2026',
-          slots: ['9:00 AM', '10:30 AM', '12:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Sun',
-          shortDate: '22/8',
-          fullDateLabel: 'Sunday, 22 August 2026',
-          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Mon',
-          shortDate: '23/8',
-          fullDateLabel: 'Monday, 23 August 2026',
-          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
-        ),
-      ],
-    ),
-    DoctorModel(
-      id: 5,
-      name: 'Dr. Adam Nour',
-      primarySpecialty: 'Dermatologist',
-      specialties: [
-        'Dermatologist',
-        'Skin Care',
-        'Laser Treatments',
-      ],
-      governorate: 'Giza',
-      clinicAddress: 'Dr. Adam Nour Clinic, Dokki, Giza, Egypt',
-      phone: '+20 104 567 8901',
-      about:
-          'Dr. Adam Nour is a dedicated dermatologist with over 12 years of experience in skincare and laser treatments. He is committed to providing the best care for your skin.',
-      rating: 4.6,
-      reviewsCount: 86,
-      avatarAsset: AssetsManager.doctorAdam,
-      reviews: [
-        DoctorReviewModel(
-          reviewerName: 'Amira Hassan',
-          reviewerAvatar: AssetsManager.reviewerAmira,
-          date: 'July 23, 2026',
-          rating: 5.0,
-          comment: 'Dr. Adam is super knowledgeable and gentle with children.',
-          likesCount: 60,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Duaa Mohamed',
-          reviewerAvatar: AssetsManager.reviewerDuaa,
-          date: 'July 22, 2026',
-          rating: 4.5,
-          comment: 'Great diagnosis and fast improvement after the first visit.',
-          likesCount: 28,
-        ),
-        DoctorReviewModel(
-          reviewerName: 'Heba Ahmed',
-          reviewerAvatar: AssetsManager.reviewerHeba,
-          date: 'July 21, 2026',
-          rating: 5.0,
-          comment: 'Very professional clinic and friendly staff.',
-          likesCount: 20,
-        ),
-      ],
-      availableDays: [
-        AppointmentDayModel(
-          shortDay: 'Sat',
-          shortDate: '21/7',
-          fullDateLabel: 'Saturday, 21 July 2026',
-          slots: ['9:00 AM', '10:30 AM', '12:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Sun',
-          shortDate: '22/7',
-          fullDateLabel: 'Sunday, 22 July 2026',
-          slots: ['9:00 AM', '11:00 AM', '1:00 PM'],
-        ),
-        AppointmentDayModel(
-          shortDay: 'Mon',
-          shortDate: '23/7',
-          fullDateLabel: 'Monday, 23 July 2026',
-          slots: ['10:00 AM', '12:00 PM', '3:00 PM'],
-        ),
-      ],
-    ),
   ];
 }
 
@@ -393,10 +422,12 @@ class AppointmentBookingModel {
   final DoctorModel doctor;
   final String dateLabel;
   final String timeSlot;
+  final ConsultationModel? consultation;
 
   const AppointmentBookingModel({
     required this.doctor,
     required this.dateLabel,
     required this.timeSlot,
+    this.consultation,
   });
 }
