@@ -6,12 +6,19 @@ import '../../../core/resources/assets_manager.dart';
 import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../../kids_profile/kids_profile_service.dart';
+import '../doctors_service.dart';
 import 'widgets/write_review_sheet.dart';
 
 class DoctorReviewsScreen extends StatefulWidget {
-  const DoctorReviewsScreen({super.key, required this.doctor});
+  const DoctorReviewsScreen({
+    super.key,
+    required this.doctor,
+    this.loadFromApi = true,
+  });
 
   final DoctorModel doctor;
+  final bool loadFromApi;
 
   @override
   State<DoctorReviewsScreen> createState() => _DoctorReviewsScreenState();
@@ -21,6 +28,9 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
   late List<DoctorReviewModel> _reviews;
   final Set<int> _likedIndices = {};
   int _selectedStars = 5;
+  bool _isLoading = false;
+  bool _isSubmitting = false;
+  String? _errorMessage;
 
   List<Shadow> get _textShadow => [
         Shadow(
@@ -34,9 +44,44 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
   void initState() {
     super.initState();
     _reviews = List<DoctorReviewModel>.from(widget.doctor.reviews);
+    if (widget.loadFromApi) {
+      _loadReviews();
+    }
+  }
+
+  Future<void> _loadReviews() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final result = await DoctorsService.fetchDoctorReviews(widget.doctor.id);
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+      if (result.isSuccess) {
+        _reviews = result.reviews;
+      } else {
+        _errorMessage = result.errorMessage;
+      }
+    });
+  }
+
+  Future<int?> _resolveActiveChildId() async {
+    final cached = PrefsManager.getChildId();
+    if (cached != null && cached > 0) return cached;
+
+    final parentId = PrefsManager.getParentId();
+    if (parentId == null) return null;
+
+    final children = await KidsProfileService.getChildrenByParent(parentId);
+    final selected = KidsProfileService.resolveSelectedChild(children);
+    return selected?.childId;
   }
 
   Future<void> _openWriteReviewSheet({int? presetStars}) async {
+    if (_isSubmitting) return;
     if (presetStars != null) {
       setState(() => _selectedStars = presetStars);
     }
@@ -55,29 +100,81 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
 
     if (result == null || !mounted) return;
 
-    final reviewerName = PrefsManager.getFullName()?.trim().isNotEmpty == true
-        ? PrefsManager.getFullName()!.trim()
-        : 'Parent';
-    final text = result.comment.isEmpty
-        ? 'Rated ${result.rating} stars.'
-        : result.comment;
+    if (!widget.loadFromApi) {
+      final reviewerName = PrefsManager.getFullName()?.trim().isNotEmpty == true
+          ? PrefsManager.getFullName()!.trim()
+          : 'Parent';
+      final text = result.comment.isEmpty
+          ? 'Rated ${result.rating} stars.'
+          : result.comment;
+      setState(() {
+        _selectedStars = result.rating;
+        _reviews.insert(
+          0,
+          DoctorReviewModel(
+            reviewerName: reviewerName,
+            reviewerAvatar: AssetsManager.assetFromAvatarId(
+              PrefsManager.getChildAvatarId(),
+            ),
+            date: 'Just now',
+            rating: result.rating.toDouble(),
+            comment: text,
+            likesCount: 0,
+          ),
+        );
+      });
+      return;
+    }
 
     setState(() {
       _selectedStars = result.rating;
-      _reviews.insert(
-        0,
-        DoctorReviewModel(
-          reviewerName: reviewerName,
-          reviewerAvatar: AssetsManager.assetFromAvatarId(
-            PrefsManager.getChildAvatarId(),
-          ),
-          date: 'Just now',
-          rating: result.rating.toDouble(),
-          comment: text,
-          likesCount: 0,
+      _isSubmitting = true;
+    });
+
+    final childId = await _resolveActiveChildId();
+    if (!mounted) return;
+
+    if (childId == null || childId <= 0) {
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a child profile before submitting a review.'),
+          backgroundColor: Colors.red,
         ),
       );
-    });
+      return;
+    }
+
+    final submitResult = await DoctorsService.submitDoctorReview(
+      doctorId: widget.doctor.id,
+      childId: childId,
+      rating: result.rating,
+      comment: result.comment,
+    );
+    if (!mounted) return;
+
+    setState(() => _isSubmitting = false);
+
+    if (!submitResult.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            submitResult.errorMessage ?? 'Could not submit your review.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Your review has been submitted!'),
+        backgroundColor: Colors.green,
+      ),
+    );
+
+    await _loadReviews();
   }
 
   @override
@@ -90,34 +187,94 @@ class _DoctorReviewsScreenState extends State<DoctorReviewsScreen> {
             _buildTopHeader(context),
             SizedBox(height: 8.h),
             _buildSummaryBanner(context),
+            if (_isSubmitting)
+              const LinearProgressIndicator(
+                color: ColorsManager.figmaBlue,
+                backgroundColor: ColorsManager.figmaBannerSky,
+              ),
             SizedBox(height: 10.h),
             Expanded(
-              child: _reviews.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 28.w),
-                        child: Text(
-                          'No reviews yet. Be the first to review ${widget.doctor.name}!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: ColorsManager.figmaTeal,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      itemCount: _reviews.length,
-                      separatorBuilder: (_, _) => SizedBox(height: 14.h),
-                      itemBuilder: (context, index) => _buildReviewCard(index),
-                    ),
+              child: RefreshIndicator(
+                color: ColorsManager.figmaBlue,
+                onRefresh: _loadReviews,
+                child: _buildReviewsBody(),
+              ),
             ),
             _buildBottomReturnButton(context),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildReviewsBody() {
+    if (_isLoading && _reviews.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: ColorsManager.figmaBlue),
+      );
+    }
+
+    if (_errorMessage != null && _reviews.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(height: 60.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 28.w),
+            child: Column(
+              children: [
+                Text(
+                  _errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ColorsManager.figmaNavy,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                FilledButton(
+                  onPressed: _loadReviews,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ColorsManager.figmaNavy,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_reviews.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(height: 70.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 28.w),
+            child: Text(
+              'No reviews yet. Be the first to review ${widget.doctor.name}!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: ColorsManager.figmaTeal,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(bottom: 12.h),
+      itemCount: _reviews.length,
+      separatorBuilder: (_, _) => SizedBox(height: 14.h),
+      itemBuilder: (context, index) => _buildReviewCard(index),
     );
   }
 

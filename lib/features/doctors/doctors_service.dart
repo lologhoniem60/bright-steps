@@ -43,6 +43,42 @@ class ConsultationActionResult {
   bool get isSuccess => consultation != null && errorMessage == null;
 }
 
+class DoctorReviewsFetchResult {
+  final List<DoctorReviewModel> reviews;
+  final String? errorMessage;
+
+  const DoctorReviewsFetchResult({
+    this.reviews = const [],
+    this.errorMessage,
+  });
+
+  bool get isSuccess => errorMessage == null;
+}
+
+class DoctorReviewActionResult {
+  final DoctorReviewModel? review;
+  final String? errorMessage;
+
+  const DoctorReviewActionResult({
+    this.review,
+    this.errorMessage,
+  });
+
+  bool get isSuccess => errorMessage == null;
+}
+
+class AvailableSlotsFetchResult {
+  final List<AppointmentDayModel> days;
+  final String? errorMessage;
+
+  const AvailableSlotsFetchResult({
+    this.days = const [],
+    this.errorMessage,
+  });
+
+  bool get isSuccess => errorMessage == null;
+}
+
 abstract final class DoctorsService {
   static List<dynamic>? _extractList(dynamic data) {
     if (data is List) return data;
@@ -154,36 +190,90 @@ abstract final class DoctorsService {
 
   static DateTime combineDateAndTimeSlot(AppointmentDayModel day, String slot) {
     final baseDate = day.date ?? DateTime.now().add(const Duration(days: 1));
-    final match = RegExp(
+    final trimmed = slot.trim();
+    final match12 = RegExp(
       r'^(\d{1,2}):(\d{2})\s*(AM|PM)$',
       caseSensitive: false,
-    ).firstMatch(slot.trim());
+    ).firstMatch(trimmed);
 
     var hour = 9;
     var minute = 0;
-    if (match != null) {
-      hour = int.tryParse(match.group(1)!) ?? 9;
-      minute = int.tryParse(match.group(2)!) ?? 0;
-      final period = match.group(3)!.toUpperCase();
+    if (match12 != null) {
+      hour = int.tryParse(match12.group(1)!) ?? 9;
+      minute = int.tryParse(match12.group(2)!) ?? 0;
+      final period = match12.group(3)!.toUpperCase();
       if (period == 'PM' && hour < 12) hour += 12;
       if (period == 'AM' && hour == 12) hour = 0;
+    } else {
+      final match24 = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$')
+          .firstMatch(trimmed);
+      if (match24 != null) {
+        hour = (int.tryParse(match24.group(1)!) ?? 9).clamp(0, 23);
+        minute = (int.tryParse(match24.group(2)!) ?? 0).clamp(0, 59);
+      }
     }
 
     return DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
   }
 
+  static Future<AvailableSlotsFetchResult> fetchAvailableSlots(
+    int doctorId, {
+    int days = 7,
+  }) async {
+    try {
+      final response = await ApiManager.getData(
+        url: EndPoints.doctorAvailableSlots(doctorId),
+        query: {'days': days},
+      );
+      final raw = _extractList(response.data);
+      if (raw == null) return const AvailableSlotsFetchResult();
+
+      final parsedDays = raw
+          .whereType<Map<String, dynamic>>()
+          .map(AppointmentDayModel.fromAvailabilityJson)
+          .where((d) => d.resolvedSlots.isNotEmpty)
+          .toList();
+
+      return AvailableSlotsFetchResult(days: parsedDays);
+    } catch (e) {
+      return AvailableSlotsFetchResult(
+        errorMessage: AppException.fromError(e).message,
+      );
+    }
+  }
+
+  static Future<List<DoctorWorkingHourModel>> fetchDoctorWorkingHours(
+    int doctorId,
+  ) async {
+    final response = await ApiManager.getData(
+      url: EndPoints.doctorWorkingHours(doctorId),
+    );
+    final raw = _extractList(response.data);
+    if (raw == null) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(DoctorWorkingHourModel.fromJson)
+        .toList();
+  }
+
   static Future<ConsultationActionResult> bookConsultation({
     required int doctorId,
+    required int childId,
     required DateTime consultationDate,
+    required String timeSlot,
     String? notes,
   }) async {
     try {
+      final trimmedNotes = notes?.trim();
       final response = await ApiManager.postData(
-        url: EndPoints.consultations,
+        url: EndPoints.bookConsultation,
         data: {
           'doctorId': doctorId,
+          'childId': childId,
           'consultationDate': consultationDate.toIso8601String(),
-          if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+          'timeSlot': timeSlot.trim(),
+          if (trimmedNotes != null && trimmedNotes.isNotEmpty)
+            'notes': trimmedNotes,
         },
       );
 
@@ -204,13 +294,76 @@ abstract final class DoctorsService {
           consultationId: 0,
           parentId: 0,
           doctorId: doctorId,
+          childId: childId,
           consultationDate: consultationDate,
-          notes: notes,
+          notes: trimmedNotes,
           status: 'Pending',
         ),
       );
     } catch (e) {
       return ConsultationActionResult(
+        errorMessage: AppException.fromError(e).message,
+      );
+    }
+  }
+
+  static Future<DoctorReviewsFetchResult> fetchDoctorReviews(
+    int doctorId,
+  ) async {
+    try {
+      final response = await ApiManager.getData(
+        url: EndPoints.doctorReviews(doctorId),
+      );
+      final raw = _extractList(response.data) ??
+          (response.data is Map<String, dynamic> &&
+                  response.data['reviews'] is List
+              ? response.data['reviews'] as List
+              : null);
+      if (raw == null) return const DoctorReviewsFetchResult();
+
+      final reviews = <DoctorReviewModel>[];
+      for (var i = 0; i < raw.length; i++) {
+        final item = raw[i];
+        if (item is Map<String, dynamic>) {
+          reviews.add(DoctorReviewModel.fromJson(item, fallbackIndex: i));
+        }
+      }
+      return DoctorReviewsFetchResult(reviews: reviews);
+    } catch (e) {
+      return DoctorReviewsFetchResult(
+        errorMessage: AppException.fromError(e).message,
+      );
+    }
+  }
+
+  static Future<DoctorReviewActionResult> submitDoctorReview({
+    required int doctorId,
+    required int childId,
+    required int rating,
+    String? comment,
+  }) async {
+    try {
+      final trimmed = comment?.trim();
+      final response = await ApiManager.postData(
+        url: EndPoints.doctorReviews(doctorId),
+        data: {
+          'childId': childId,
+          'rating': rating.clamp(1, 5),
+          if (trimmed != null && trimmed.isNotEmpty) 'comment': trimmed,
+        },
+      );
+
+      final map = response.data is Map<String, dynamic>
+          ? (response.data['data'] is Map<String, dynamic>
+              ? response.data['data'] as Map<String, dynamic>
+              : response.data as Map<String, dynamic>)
+          : null;
+
+      return DoctorReviewActionResult(
+        review: map != null ? DoctorReviewModel.fromJson(map) : null,
+      );
+    } catch (e) {
+      return DoctorReviewActionResult(
         errorMessage: AppException.fromError(e).message,
       );
     }

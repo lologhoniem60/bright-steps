@@ -42,6 +42,7 @@ class ConsultationModel {
   final int consultationId;
   final int parentId;
   final int doctorId;
+  final int? childId;
   final DateTime? consultationDate;
   final String? notes;
   final String? status;
@@ -50,6 +51,7 @@ class ConsultationModel {
     required this.consultationId,
     required this.parentId,
     required this.doctorId,
+    this.childId,
     this.consultationDate,
     this.notes,
     this.status,
@@ -61,6 +63,7 @@ class ConsultationModel {
       consultationId: (json['consultationId'] as num?)?.toInt() ?? 0,
       parentId: (json['parentId'] as num?)?.toInt() ?? 0,
       doctorId: (json['doctorId'] as num?)?.toInt() ?? 0,
+      childId: (json['childId'] as num?)?.toInt(),
       consultationDate: rawDate != null ? DateTime.tryParse(rawDate) : null,
       notes: json['notes'] as String?,
       status: json['status'] as String?,
@@ -68,7 +71,61 @@ class ConsultationModel {
   }
 }
 
+class AvailableSlotModel {
+  final String timeSlot;
+  final bool isBooked;
+
+  const AvailableSlotModel({
+    required this.timeSlot,
+    this.isBooked = false,
+  });
+
+  factory AvailableSlotModel.fromJson(Map<String, dynamic> json) {
+    return AvailableSlotModel(
+      timeSlot: (json['timeSlot'] as String?)?.trim() ?? '',
+      isBooked: json['isBooked'] as bool? ?? false,
+    );
+  }
+}
+
+class DoctorWorkingHourModel {
+  final int workingHourId;
+  final int doctorId;
+  final int dayOfWeek;
+  final String dayName;
+  final String openTime;
+  final String closeTime;
+  final int slotMinutes;
+  final bool isClosed;
+
+  const DoctorWorkingHourModel({
+    required this.workingHourId,
+    required this.doctorId,
+    required this.dayOfWeek,
+    required this.dayName,
+    required this.openTime,
+    required this.closeTime,
+    required this.slotMinutes,
+    required this.isClosed,
+  });
+
+  factory DoctorWorkingHourModel.fromJson(Map<String, dynamic> json) {
+    return DoctorWorkingHourModel(
+      workingHourId: (json['workingHourId'] as num?)?.toInt() ?? 0,
+      doctorId: (json['doctorId'] as num?)?.toInt() ?? 0,
+      dayOfWeek: (json['dayOfWeek'] as num?)?.toInt() ?? 0,
+      dayName: (json['dayName'] as String?)?.trim() ?? '',
+      openTime: (json['openTime'] as String?)?.trim() ?? '',
+      closeTime: (json['closeTime'] as String?)?.trim() ?? '',
+      slotMinutes: (json['slotMinutes'] as num?)?.toInt() ?? 30,
+      isClosed: json['isClosed'] as bool? ?? false,
+    );
+  }
+}
+
 class DoctorReviewModel {
+  final int? reviewId;
+  final int? childId;
   final String reviewerName;
   final String reviewerAvatar;
   final String date;
@@ -77,6 +134,8 @@ class DoctorReviewModel {
   final int likesCount;
 
   const DoctorReviewModel({
+    this.reviewId,
+    this.childId,
     required this.reviewerName,
     required this.reviewerAvatar,
     required this.date,
@@ -84,6 +143,113 @@ class DoctorReviewModel {
     required this.comment,
     required this.likesCount,
   });
+
+  static const List<String> _fallbackAvatars = [
+    AssetsManager.reviewerAmira,
+    AssetsManager.reviewerDuaa,
+    AssetsManager.reviewerHeba,
+  ];
+
+  static const List<String> _shortMonths = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  static String _formatReviewDate(dynamic raw) {
+    if (raw == null) return 'Recently';
+    final text = raw.toString().trim();
+    if (text.isEmpty) return 'Recently';
+    final parsed = DateTime.tryParse(text);
+    if (parsed == null) return text;
+    final local = parsed.toLocal();
+    final diff = DateTime.now().difference(local);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
+    if (diff.inDays < 1) return '${diff.inHours}h ago';
+    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    return '${local.day} ${_shortMonths[local.month - 1]} ${local.year}';
+  }
+
+  factory DoctorReviewModel.fromJson(
+    Map<String, dynamic> json, {
+    int fallbackIndex = 0,
+  }) {
+    final reviewId =
+        (json['reviewId'] as num?)?.toInt() ?? (json['id'] as num?)?.toInt();
+    final childId = (json['childId'] as num?)?.toInt();
+
+    final parentMap = json['parent'] is Map<String, dynamic>
+        ? json['parent'] as Map<String, dynamic>
+        : null;
+    final childMap = json['child'] is Map<String, dynamic>
+        ? json['child'] as Map<String, dynamic>
+        : null;
+
+    final rawName =
+        (json['reviewerName'] as String?) ??
+        (json['parentName'] as String?) ??
+        (json['childName'] as String?) ??
+        (json['fullName'] as String?) ??
+        (json['userName'] as String?) ??
+        (parentMap?['fullName'] as String?) ??
+        (childMap?['name'] as String?) ??
+        '';
+    final reviewerName = rawName.trim().isNotEmpty ? rawName.trim() : 'Parent';
+
+    final rawAvatarId =
+        json['avatarId'] ?? json['childAvatarId'] ?? childMap?['avatarId'];
+    final reviewerAvatar = rawAvatarId != null &&
+            rawAvatarId.toString().trim().isNotEmpty
+        ? AssetsManager.assetFromAvatarId(rawAvatarId.toString())
+        : _fallbackAvatars[(reviewId ?? fallbackIndex).abs() %
+            _fallbackAvatars.length];
+
+    final rawRating =
+        (json['rating'] as num?)?.toDouble() ??
+        (json['stars'] as num?)?.toDouble() ??
+        (json['rate'] as num?)?.toDouble() ??
+        5.0;
+    final rating = rawRating.clamp(1.0, 5.0);
+
+    final rawComment =
+        (json['comment'] as String?) ??
+        (json['message'] as String?) ??
+        (json['reviewText'] as String?) ??
+        (json['content'] as String?) ??
+        '';
+    final comment = rawComment.trim().isNotEmpty
+        ? rawComment.trim()
+        : 'Rated ${rating.toInt()} stars.';
+
+    final rawDate =
+        json['createdAt'] ?? json['date'] ?? json['reviewDate'] ?? json['createdDate'];
+
+    final likesCount =
+        (json['likesCount'] as num?)?.toInt() ??
+        (json['likes'] as num?)?.toInt() ??
+        0;
+
+    return DoctorReviewModel(
+      reviewId: reviewId,
+      childId: childId,
+      reviewerName: reviewerName,
+      reviewerAvatar: reviewerAvatar,
+      date: _formatReviewDate(rawDate),
+      rating: rating,
+      comment: comment,
+      likesCount: likesCount,
+    );
+  }
 }
 
 class AppointmentDayModel {
@@ -91,6 +257,7 @@ class AppointmentDayModel {
   final String shortDate;
   final String fullDateLabel;
   final List<String> slots;
+  final List<AvailableSlotModel> slotItems;
   final DateTime? date;
 
   const AppointmentDayModel({
@@ -98,8 +265,53 @@ class AppointmentDayModel {
     required this.shortDate,
     required this.fullDateLabel,
     required this.slots,
+    this.slotItems = const [],
     this.date,
   });
+
+  List<AvailableSlotModel> get resolvedSlots {
+    if (slotItems.isNotEmpty) return slotItems;
+    return slots.map((s) => AvailableSlotModel(timeSlot: s)).toList();
+  }
+
+  AvailableSlotModel? get firstAvailableSlot {
+    for (final s in resolvedSlots) {
+      if (!s.isBooked) return s;
+    }
+    return null;
+  }
+
+  factory AppointmentDayModel.fromAvailabilityJson(Map<String, dynamic> json) {
+    final rawDate = json['date'] as String?;
+    final parsed = rawDate != null ? DateTime.tryParse(rawDate) : null;
+    final d = parsed != null
+        ? DateTime(parsed.year, parsed.month, parsed.day)
+        : DateTime.now();
+    final weekdayIndex = (d.weekday - 1).clamp(0, 6);
+    final rawDayName = (json['dayName'] as String?)?.trim();
+    final fullDay = (rawDayName != null && rawDayName.isNotEmpty)
+        ? rawDayName
+        : _fullWeekdays[weekdayIndex];
+    final shortDay = fullDay.length >= 3
+        ? fullDay.substring(0, 3)
+        : _shortWeekdays[weekdayIndex];
+
+    final rawSlots = json['slots'] is List ? json['slots'] as List : const [];
+    final parsedSlots = rawSlots
+        .whereType<Map<String, dynamic>>()
+        .map(AvailableSlotModel.fromJson)
+        .where((s) => s.timeSlot.isNotEmpty)
+        .toList();
+
+    return AppointmentDayModel(
+      shortDay: shortDay,
+      shortDate: '${d.day}/${d.month}',
+      fullDateLabel: '$fullDay, ${d.day} ${_months[d.month - 1]} ${d.year}',
+      slots: parsedSlots.map((s) => s.timeSlot).toList(),
+      slotItems: parsedSlots,
+      date: d,
+    );
+  }
 
   static const List<String> _shortWeekdays = [
     'Mon',

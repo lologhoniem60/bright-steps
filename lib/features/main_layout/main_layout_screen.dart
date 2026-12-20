@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../core/resources/colors_manager.dart';
-import '../../core/resources/strings_manager.dart';
+import '../../core/widgets/figma_bottom_nav_bar.dart';
 import 'tabs/faq/faq_screen.dart';
 import 'tabs/home/home_screen.dart';
 import 'tabs/more/more_screen.dart';
@@ -17,52 +16,38 @@ class MainLayoutScreen extends StatefulWidget {
 
 class _MainLayoutScreenState extends State<MainLayoutScreen> {
   int _selectedNavIndex = 0;
+  int _tipsRefreshSignal = 0;
 
-  final List<Widget> _tabs = const [
-    HomeScreen(),
-    TipsScreen(),
-    FaqScreen(),
-    MoreScreen(),
-  ];
+  void _onTabSelected(int index) {
+    setState(() {
+      _selectedNavIndex = index;
+      if (index == 1) {
+        _tipsRefreshSignal++;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      const HomeScreen(),
+      TipsScreen(
+        onBackTap: () => _onTabSelected(0),
+        refreshSignal: _tipsRefreshSignal,
+      ),
+      FaqScreen(onBackTap: () => _onTabSelected(0)),
+      const MoreScreen(),
+    ];
+
     return Scaffold(
       backgroundColor: ColorsManager.white,
       body: IndexedStack(
         index: _selectedNavIndex,
-        children: _tabs,
+        children: tabs,
       ),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: FigmaBottomNavBar(
         currentIndex: _selectedNavIndex,
-        onTap: (index) => setState(() => _selectedNavIndex = index),
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: ColorsManager.blue,
-        unselectedItemColor: ColorsManager.muted,
-        iconSize: 24.r,
-        selectedFontSize: 12.sp,
-        unselectedFontSize: 12.sp,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home_rounded),
-            label: StringsManager.home,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.help_outline_rounded),
-            activeIcon: Icon(Icons.help_rounded),
-            label: StringsManager.tips,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.article_outlined),
-            activeIcon: Icon(Icons.article_rounded),
-            label: StringsManager.faq,
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.more_horiz_rounded),
-            label: StringsManager.more,
-          ),
-        ],
+        onTap: _onTabSelected,
       ),
     );
   }

@@ -2,14 +2,21 @@ import 'package:bright_steps/config/theme/theme_manager.dart';
 import 'package:bright_steps/core/prefs_manager/prefs_manager.dart';
 import 'package:bright_steps/core/resources/routes_manager.dart';
 import 'package:bright_steps/core/resources/strings_manager.dart';
+import 'package:bright_steps/features/assessment/assessment_quiz_screen/assessment_quiz_screen.dart';
+import 'package:bright_steps/features/assessment/child_assessment_screen/child_assessment_screen.dart';
 import 'package:bright_steps/features/doctors/appointment_booked_screen/appointment_booked_screen.dart';
 import 'package:bright_steps/features/doctors/available_appointments_screen/available_appointments_screen.dart';
 import 'package:bright_steps/features/doctors/doctor_details_screen/doctor_details_screen.dart';
 import 'package:bright_steps/features/doctors/doctor_reviews_screen/doctor_reviews_screen.dart';
 import 'package:bright_steps/features/doctors/doctors_screen/doctors_screen.dart';
 import 'package:bright_steps/features/doctors/doctors_service.dart';
+import 'package:bright_steps/features/games/games_screen/games_screen.dart';
+import 'package:bright_steps/features/kids_profile/child_profile_dashboard_screen/child_profile_dashboard_screen.dart';
+import 'package:bright_steps/features/main_layout/tabs/faq/faq_screen.dart';
+import 'package:bright_steps/features/main_layout/tabs/tips/tips_screen.dart';
 import 'package:bright_steps/main.dart';
 import 'package:bright_steps/models/doctor_model.dart';
+import 'package:bright_steps/models/material_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,10 +75,16 @@ void main() {
           initialDoctors: DoctorModel.mockDoctors,
           loadFromApi: false,
         ),
-        DoctorDetailsScreen(doctor: doctor),
-        DoctorReviewsScreen(doctor: doctor),
-        AvailableAppointmentsScreen(doctor: doctor),
+        DoctorDetailsScreen(doctor: doctor, loadFromApi: false),
+        DoctorReviewsScreen(doctor: doctor, loadFromApi: false),
+        AvailableAppointmentsScreen(doctor: doctor, loadFromApi: false),
         AppointmentBookedScreen(booking: booking),
+        const TipsScreen(loadFromApi: false),
+        const FaqScreen(),
+        const GamesScreen(),
+        const ChildProfileDashboardScreen(),
+        const ChildAssessmentScreen(),
+        const AssessmentQuizScreen(),
       ]) {
         await tester.pumpWidget(wrapScreen(screen));
         await tester.pumpAndSettle();
@@ -120,5 +133,63 @@ void main() {
     );
     final dt = DoctorsService.combineDateAndTimeSlot(day, '1:30 PM');
     expect(dt, DateTime(2026, 12, 15, 13, 30));
+
+    final review = DoctorReviewModel.fromJson({
+      'reviewId': 5,
+      'childId': 10,
+      'parentName': 'Amira Hassan',
+      'rating': 5,
+      'comment': 'Very patient and helpful doctor.',
+      'createdAt': '2026-12-18T10:00:00Z',
+    });
+    expect(review.reviewId, 5);
+    expect(review.childId, 10);
+    expect(review.reviewerName, 'Amira Hassan');
+    expect(review.rating, 5.0);
+    expect(review.comment, 'Very patient and helpful doctor.');
+
+    final availabilityDay = AppointmentDayModel.fromAvailabilityJson({
+      'date': '2026-12-22T00:00:00',
+      'dayName': 'Tuesday',
+      'slots': [
+        {'timeSlot': '09:00', 'isBooked': true},
+        {'timeSlot': '09:30', 'isBooked': false},
+      ],
+    });
+    expect(availabilityDay.shortDay, 'Tue');
+    expect(availabilityDay.shortDate, '22/12');
+    expect(availabilityDay.resolvedSlots.length, 2);
+    expect(availabilityDay.firstAvailableSlot?.timeSlot, '09:30');
+    expect(
+      DoctorsService.combineDateAndTimeSlot(availabilityDay, '09:30'),
+      DateTime(2026, 12, 22, 9, 30),
+    );
+
+    final now = DateTime.now();
+    expect(
+      MaterialModel.ageGroupFromBirthDate('${now.year - 4}-01-01'),
+      '3-5',
+    );
+    expect(
+      MaterialModel.ageGroupFromBirthDate('${now.year - 7}-01-01'),
+      '6-8',
+    );
+    expect(
+      MaterialModel.ageGroupFromBirthDate('${now.year - 10}-01-01'),
+      '9-12',
+    );
+
+    final videoMaterial = MaterialModel.fromJson({
+      'id': 1,
+      'type': 'video',
+      'title': 'Focus Games for ADHD',
+      'fileUrl': 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      'ageGroup': '6-8',
+    }, fallbackCondition: 'adhd');
+    expect(videoMaterial.kind, MaterialTypeKind.video);
+    expect(
+      videoMaterial.youtubeThumbnailUrl,
+      'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    );
   });
 }
