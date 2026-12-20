@@ -119,4 +119,46 @@ abstract final class StringsManager {
   static const String timeLabel = 'Time';
   static const String done = 'Done';
   static const String noDoctorsFound = 'No doctors match your search';
+
+  static const String helpfulVideosForParents = 'Helpful videos for parents';
+  static const String tipsBannerHeadline =
+      'Together, we can help your child learn and grow!';
+  static const String all = 'All';
+  static const String communication = 'Communication';
+  static const String listening = 'Listening';
+  static const String homeActivities = 'Home Activities';
+
+  static const String autism = 'Autism';
+  static const String adhd = 'ADHD';
+  static const String speechDelay = 'Speech Delay';
+  static const String downSyndrome = 'Down Syndrome';
+
+  static const String chooseChildCondition = "Choose your child's condition:";
+  static const String puzzleFun = 'Puzzle Fun';
+  static const String shapeMatch = 'Shape Match';
+  static const String memoryGame = 'Memory Game';
+  static const String coloringTime = 'Coloring Time';
+  static const String sortingFun = 'Sorting Fun';
+  static const String numbersGame = 'Numbers Game';
+
+  static const String childsProfile = "Child's Profile";
+  static const String myProgress = 'My Progress';
+  static const String gamesPlayed = 'Games Played';
+  static const String bestScore = 'Best Score';
+  static const String activitiesCompleted = 'Activities Completed';
+  static const String examResults = 'Exam Results';
+  static const String latestExam = 'Latest Exam:';
+  static const String improvement = 'Improvement';
+  static const String gamesHistory = 'Games History';
+  static const String viewAll = 'View All';
+  static const String childsCondition = "Child's Condition";
+  static const String edit = 'Edit';
+
+  static const String childsAssessment = "Child's Assessment";
+  static const String chooseAssessmentToStart =
+      'Choose an assessment to start';
+  static const String youreDoingGreat = "You're doing great!";
+  static const String answerQuestionsSubtitle =
+      'Answer the questions and show what you learned!';
+  static const String whatIsThis = 'What is this?';
 }

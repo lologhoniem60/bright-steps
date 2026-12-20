@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openChildProfile() async {
     final updated = await Navigator.pushNamed(
       context,
-      Routes.kidsProfileRoute,
+      Routes.childProfileDashboardRoute,
       arguments: _child,
     );
     if (!mounted) return;
@@ -221,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         bgColor: ColorsManager.figmaWarmCream,
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
-                        onTap: () {},
+                        onTap: () => Navigator.pushNamed(context, Routes.gamesRoute),
                       ),
                       _buildCategoryCard(
                         title: StringsManager.childAssessment,
@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         bgColor: ColorsManager.figmaMintSurface,
                         textColor: ColorsManager.navy,
                         subTextColor: ColorsManager.sky,
-                        onTap: () {},
+                        onTap: () => Navigator.pushNamed(context, Routes.childAssessmentRoute, arguments: _child),
                       ),
                     ],
                   ),

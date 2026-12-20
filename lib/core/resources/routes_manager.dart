@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../features/assessment/assessment_quiz_screen/assessment_quiz_screen.dart';
+import '../../features/assessment/child_assessment_screen/child_assessment_screen.dart';
 import '../../features/auth/forget_password/forgot_password_screen.dart';
 import '../../features/auth/forget_password/otp_verification_screen.dart';
 import '../../features/auth/forget_password/password_reset_success_screen.dart';
@@ -11,6 +13,8 @@ import '../../features/doctors/available_appointments_screen/available_appointme
 import '../../features/doctors/doctor_details_screen/doctor_details_screen.dart';
 import '../../features/doctors/doctor_reviews_screen/doctor_reviews_screen.dart';
 import '../../features/doctors/doctors_screen/doctors_screen.dart';
+import '../../features/games/games_screen/games_screen.dart';
+import '../../features/kids_profile/child_profile_dashboard_screen/child_profile_dashboard_screen.dart';
 import '../../features/kids_profile/children_list_screen/children_list_screen.dart';
 import '../../features/kids_profile/kids_profile_screen/kids_profile_screen.dart';
 import '../../features/kids_profile/select_child_screen/select_child_screen.dart';
@@ -45,6 +49,10 @@ class Routes {
   static const String doctorReviewsRoute = "/doctor-reviews";
   static const String availableAppointmentsRoute = "/available-appointments";
   static const String appointmentBookedRoute = "/appointment-booked";
+  static const String childProfileDashboardRoute = "/child-profile-dashboard";
+  static const String gamesRoute = "/games";
+  static const String childAssessmentRoute = "/child-assessment";
+  static const String assessmentQuizRoute = "/assessment-quiz";
 }
 
 class RouteGenerator {
@@ -124,6 +132,26 @@ class RouteGenerator {
             );
         return MaterialPageRoute(
           builder: (_) => AppointmentBookedScreen(booking: booking),
+        );
+      case Routes.childProfileDashboardRoute:
+        final child = settings.arguments as ChildModel?;
+        return MaterialPageRoute(
+          builder: (_) => ChildProfileDashboardScreen(child: child),
+        );
+      case Routes.gamesRoute:
+        return MaterialPageRoute(builder: (_) => const GamesScreen());
+      case Routes.childAssessmentRoute:
+        final child = settings.arguments as ChildModel?;
+        return MaterialPageRoute(
+          builder: (_) => ChildAssessmentScreen(child: child),
+        );
+      case Routes.assessmentQuizRoute:
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          builder: (_) => AssessmentQuizScreen(
+            assessmentTitle: args?['title'] as String?,
+            child: args?['child'] as ChildModel?,
+          ),
         );
       default:
         return unDefinedRoute();

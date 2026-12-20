@@ -7,12 +7,47 @@ import '../../../core/resources/colors_manager.dart';
 import '../../../core/resources/routes_manager.dart';
 import '../../../core/resources/strings_manager.dart';
 import '../../../models/doctor_model.dart';
+import '../doctors_service.dart';
 import '../widgets/doctor_avatar_image.dart';
 
-class DoctorDetailsScreen extends StatelessWidget {
-  const DoctorDetailsScreen({super.key, required this.doctor});
+class DoctorDetailsScreen extends StatefulWidget {
+  const DoctorDetailsScreen({
+    super.key,
+    required this.doctor,
+    this.loadFromApi = true,
+  });
 
   final DoctorModel doctor;
+  final bool loadFromApi;
+
+  @override
+  State<DoctorDetailsScreen> createState() => _DoctorDetailsScreenState();
+}
+
+class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
+  late List<AppointmentDayModel> _availableDays;
+
+  DoctorModel get doctor => widget.doctor;
+
+  @override
+  void initState() {
+    super.initState();
+    _availableDays = List<AppointmentDayModel>.from(widget.doctor.availableDays);
+    if (widget.loadFromApi) {
+      _loadAvailableDays();
+    }
+  }
+
+  Future<void> _loadAvailableDays() async {
+    final result = await DoctorsService.fetchAvailableSlots(
+      widget.doctor.id,
+      days: 7,
+    );
+    if (!mounted) return;
+    if (result.isSuccess && result.days.isNotEmpty) {
+      setState(() => _availableDays = result.days);
+    }
+  }
 
   List<Shadow> get _textShadow => [
         Shadow(
@@ -740,7 +775,7 @@ class DoctorDetailsScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: Row(
-                          children: doctor.availableDays
+                          children: _availableDays
                               .take(3)
                               .map(
                                 (day) => Expanded(

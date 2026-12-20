@@ -312,8 +312,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             bottom: -4.h,
             child: Image.asset(
               AssetsManager.doctorHeaderBanner,
-              width: 162.w,
-              height: 162.h,
+              width: 150.w,
+              height: 150.h,
               fit: BoxFit.contain,
             ),
           ),
